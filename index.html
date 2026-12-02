@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Little English World</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#BFE9FF">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+/* Huong thiet ke: the gioi hoat hinh sang mau, nut lon, bo goc tron, mot nhan vat chinh (Tomi - cao con) */
+:root{
+  --ink:#2D2A4A; --sky:#BFE9FF; --sun:#FFD84D; --fox:#FF8A3D; --leaf:#3DCB7A; --berry:#FF5C8A; --grape:#7C5CFF;
+  --card:#FFFFFF; --soft:#F3F8FF;
+  color-scheme: light;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#BFE9FF;color:var(--ink);font-family:'Baloo 2','Fredoka','Comic Sans MS',system-ui,sans-serif;font-size:18px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+body{background:linear-gradient(180deg,#BFE9FF 0%,#E8F7FF 55%,#FFF3C9 100%);background-attachment:fixed}
+#root{min-height:100%}
+button{font-family:inherit;color:inherit;cursor:pointer;border:none}
+button:focus-visible,input:focus-visible{outline:4px solid var(--grape);outline-offset:2px}
+.app{max-width:520px;margin:0 auto;min-height:100dvh;padding:12px 16px 24px;display:flex;flex-direction:column;gap:12px;position:relative}
+.top{display:flex;align-items:center;gap:10px}
+.top h2{margin:0;font-size:24px;flex:1;text-wrap:balance;line-height:1.1}
+.iconbtn{width:56px;height:56px;border-radius:20px;background:#fff;font-size:26px;box-shadow:0 5px 0 rgba(45,42,74,.15);flex:none}
+.iconbtn:active,.btn:active,.tile:active,.wbtn:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(45,42,74,.2)}
+.pill{background:#fff;border-radius:999px;padding:6px 14px;font-weight:800;font-size:20px;box-shadow:0 4px 0 rgba(45,42,74,.12);display:flex;gap:6px;align-items:center}
+.btn{min-height:68px;border-radius:26px;font-size:24px;font-weight:800;padding:10px 20px;box-shadow:0 7px 0 rgba(45,42,74,.2);display:flex;align-items:center;justify-content:center;gap:10px;color:#fff;width:100%}
+.btn.go{background:var(--leaf)} .btn.fox{background:var(--fox)} .btn.berry{background:var(--berry)} .btn.grape{background:var(--grape)} .btn.sun{background:var(--sun);color:var(--ink)} .btn.white{background:#fff;color:var(--ink)}
+.btn[disabled]{opacity:.45;box-shadow:none}
+.card{background:var(--card);border-radius:28px;padding:16px;box-shadow:0 6px 0 rgba(45,42,74,.1)}
+.center{text-align:center}
+.small{font-size:15px;opacity:.75;line-height:1.25}
+.tomi{display:block;animation:float 3s ease-in-out infinite}
+.tomi .blink{transform-origin:100px 86px;animation:blink 4s infinite}
+.tomi .tail{transform-origin:150px 140px;animation:wag 1.4s ease-in-out infinite}
+.tomi.cheer{animation:hop .6s ease-in-out infinite}
+.tomi.oops{animation:shake .5s}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes wag{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(10deg)}}
+@keyframes hop{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-16px) rotate(3deg)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes fall{0%{transform:translateY(-40px) rotate(0);opacity:1}100%{transform:translateY(105vh) rotate(540deg);opacity:.9}}
+.tomirow{display:flex;align-items:center;gap:8px}
+.bubble{position:relative;background:#fff;border-radius:22px;padding:10px 14px;flex:1;font-size:20px;font-weight:700;box-shadow:0 5px 0 rgba(45,42,74,.1);line-height:1.2;min-height:56px;display:flex;flex-direction:column;justify-content:center}
+.bubble:before{content:"";position:absolute;left:-10px;top:50%;margin-top:-10px;border:10px solid transparent;border-right-color:#fff;border-left:0}
+.bubble .vi{font-size:15px;font-weight:500;opacity:.7}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr;} .g4{grid-template-columns:1fr 1fr}
+.tile{background:#fff;border-radius:28px;min-height:130px;box-shadow:0 7px 0 rgba(45,42,74,.15);display:flex;align-items:center;justify-content:center;font-size:20px;position:relative}
+.tile .em{font-size:76px;line-height:1}
+.tile.bad{background:#FFE0E6;opacity:.6;animation:shake .4s}
+.tile.good{background:#CFF5DE;animation:pop .4s;outline:5px solid var(--leaf)}
+.tile.pulse{animation:pulse .7s infinite;outline:5px solid var(--sun)}
+.wbtn{background:#fff;border-radius:24px;min-height:76px;font-size:32px;font-weight:800;box-shadow:0 7px 0 rgba(45,42,74,.15);padding:6px 14px;width:100%}
+.wbtn.bad{background:#FFE0E6;opacity:.6;animation:shake .4s}
+.wbtn.good{background:#CFF5DE;outline:5px solid var(--leaf);animation:pop .4s}
+.wbtn.pulse{animation:pulse .7s infinite;outline:5px solid var(--sun)}
+.stage{background:#fff;border-radius:32px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 6px 0 rgba(45,42,74,.1)}
+.stage .big{font-size:110px;line-height:1.05;animation:pop .5s}
+.stage .word{font-size:46px;font-weight:800;line-height:1}
+.speaker{width:72px;height:72px;border-radius:50%;background:var(--sun);font-size:34px;box-shadow:0 6px 0 rgba(45,42,74,.2)}
+.dots{display:flex;gap:6px;flex:1;justify-content:center}
+.dot{width:100%;max-width:26px;height:14px;border-radius:7px;background:rgba(45,42,74,.15)}
+.dot.on{background:var(--leaf)} .dot.cur{background:var(--sun);outline:3px solid #fff}
+.slots{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.slot{width:54px;height:66px;border-radius:16px;background:#F3F8FF;border:4px dashed #B6C6E8;font-size:38px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0}
+.slot.f{background:#fff;border:4px solid var(--grape);color:var(--grape)}
+.slot.lock{background:#EDE8FF}
+.slots.shake{animation:shake .45s}
+.letters{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.letter{width:62px;height:72px;border-radius:18px;background:var(--fox);color:#fff;font-size:40px;font-weight:800;box-shadow:0 6px 0 rgba(45,42,74,.22)}
+.letter.used{opacity:.2;box-shadow:none}
+.sent{background:#fff;border-radius:24px;min-height:72px;font-size:24px;font-weight:800;box-shadow:0 7px 0 rgba(45,42,74,.15);padding:8px 14px;width:100%}
+.sent.bad{background:#FFE0E6;opacity:.6;animation:shake .4s}.sent.good{background:#CFF5DE;outline:5px solid var(--leaf)}.sent.pulse{animation:pulse .7s infinite;outline:5px solid var(--sun)}
+.topic{border-radius:28px;padding:14px 8px;color:#fff;font-weight:800;box-shadow:0 7px 0 rgba(45,42,74,.2);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;min-height:150px;justify-content:center}
+.topic .e{font-size:58px;line-height:1.1}.topic .n{font-size:22px}.topic .s{font-size:14px;opacity:.95;font-weight:700}
+.topic.lock{filter:grayscale(1);opacity:.55}
+.lockmark{position:absolute;top:8px;right:10px;font-size:26px}
+.lv{display:flex;align-items:center;gap:12px;background:#fff;border-radius:24px;padding:10px 14px;min-height:78px;box-shadow:0 6px 0 rgba(45,42,74,.12);width:100%;text-align:left}
+.lv .num{width:52px;height:52px;border-radius:50%;background:var(--grape);color:#fff;font-size:28px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.lv.lock{opacity:.5}.lv .t{flex:1;font-size:22px;font-weight:800;line-height:1.1}.lv .t span{display:block;font-size:14px;font-weight:500;opacity:.7}
+.stars{font-size:24px;letter-spacing:2px;white-space:nowrap}
+.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mini button{background:#fff;border-radius:18px;padding:6px 2px;font-size:36px;box-shadow:0 4px 0 rgba(45,42,74,.12);line-height:1.1}
+.mini button small{display:block;font-size:13px;font-weight:700}
+.confetti{position:fixed;left:0;right:0;top:0;height:0;pointer-events:none;z-index:5}
+.confetti span{position:absolute;top:0;font-size:30px;animation:fall 3.2s linear forwards}
+.modal{position:fixed;inset:0;background:rgba(45,42,74,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}
+.modal .card{max-width:420px;width:100%;animation:pop .35s}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.badge{background:#fff;border-radius:22px;padding:10px 4px;text-align:center;box-shadow:0 5px 0 rgba(45,42,74,.1);font-size:14px;font-weight:700;line-height:1.1}
+.badge .e{font-size:44px;display:block}
+.badge.off{filter:grayscale(1);opacity:.45}
+.sticker{background:#fff;border-radius:20px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:44px;box-shadow:0 5px 0 rgba(45,42,74,.1)}
+.sticker.off{background:rgba(255,255,255,.5);filter:grayscale(1);opacity:.4;font-size:30px}
+.bar{height:16px;border-radius:8px;background:#E3EBFA;overflow:hidden}.bar i{display:block;height:100%;background:var(--leaf);border-radius:8px}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi div{background:#fff;border-radius:20px;padding:10px 12px;box-shadow:0 5px 0 rgba(45,42,74,.1)}
+.kpi b{display:block;font-size:30px;line-height:1.05;font-variant-numeric:tabular-nums}.kpi span{font-size:14px;opacity:.75}
+.row{display:flex;gap:10px;align-items:center}
+input.txt{font-family:inherit;font-size:24px;font-weight:700;border:4px solid #B6C6E8;border-radius:20px;padding:10px 14px;width:100%;color:var(--ink);background:#fff}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+td,th{padding:5px 4px;text-align:left;border-bottom:1px solid #E3EBFA}
+.scroll{overflow-x:auto}
+.toast{position:fixed;left:16px;right:16px;bottom:20px;max-width:488px;margin:0 auto;background:var(--ink);color:#fff;border-radius:20px;padding:12px 16px;z-index:30;text-align:center;font-weight:700;animation:pop .3s}
+.tag{display:inline-block;background:#FFF3C9;border-radius:10px;padding:2px 8px;font-size:14px;font-weight:700;margin:2px}
+.hl{font-weight:800}
+.chip{display:flex;align-items:center;gap:6px;background:#fff;border-radius:999px;padding:6px 14px;font-weight:800;font-size:18px;box-shadow:0 4px 0 rgba(45,42,74,.12);opacity:.65}
+.chip.on{opacity:1;outline:4px solid var(--sun);background:#FFF8D6}
+button.chip{min-height:56px;font-size:22px}
+.kid{background:#fff;border-radius:28px;min-height:150px;box-shadow:0 7px 0 rgba(45,42,74,.15);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.kid:active{transform:translateY(4px)}.kid .av{font-size:64px;line-height:1.1}.kid .n{font-size:24px;font-weight:800}.kid .s{font-size:16px;opacity:.75}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+@media (max-width:360px){.tile .em{font-size:60px}.letter{width:54px;height:64px;font-size:34px}.slot{width:46px;height:58px;font-size:32px}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="vendor/react.min.js"></script>
+<script src="vendor/react-dom.min.js"></script>
+<script src="vendor/htm.js"></script>
+<script>
+/* ============ NEN TANG ============ */
+const {useState,useEffect,useRef,useCallback}=React;
+const html=htm.bind(React.createElement);
+
+/* ---- Du lieu: 10 chu de ---- */
+const TOPIC_DEF=[
+ {id:'animals',vi:'Con vật',en:'Animals',icon:'🐶',color:'#FF9F43',q:'What animal is this?',qvi:'Đây là con vật gì?',a:'It is {art} {w}.',words:[['cat','🐱','con mèo'],['dog','🐶','con chó'],['bird','🐦','con chim'],['fish','🐟','con cá'],['duck','🦆','con vịt'],['cow','🐮','con bò'],['pig','🐷','con heo'],['rabbit','🐰','con thỏ']]},
+ {id:'colors',vi:'Màu sắc',en:'Colors',icon:'🎨',color:'#FF5C8A',q:'What color is this?',qvi:'Đây là màu gì?',a:'It is {w}.',words:[['red','🔴','màu đỏ'],['blue','🔵','màu xanh dương'],['yellow','🟡','màu vàng'],['green','🟢','màu xanh lá'],['orange','🟠','màu cam'],['purple','🟣','màu tím']]},
+ {id:'fruits',vi:'Trái cây',en:'Fruits',icon:'🍎',color:'#EF4B4B',q:'What fruit is this?',qvi:'Đây là trái gì?',a:'It is {art} {w}.',words:[['apple','🍎','quả táo'],['banana','🍌','quả chuối'],['orange','🍊','quả cam'],['grape','🍇','quả nho'],['mango','🥭','quả xoài'],['lemon','🍋','quả chanh']]},
+ {id:'family',vi:'Gia đình',en:'Family',icon:'👨‍👩‍👧',color:'#7C5CFF',q:'Who is this?',qvi:'Đây là ai?',a:'This is my {w}.',words:[['mom','👩','mẹ'],['dad','👨','bố'],['baby','👶','em bé'],['grandma','👵','bà'],['grandpa','👴','ông'],['sister','👧','chị / em gái'],['brother','👦','anh / em trai']]},
+ {id:'body',vi:'Cơ thể',en:'Body',icon:'🖐️',color:'#14B8A6',q:'What is this?',qvi:'Đây là gì?',a:'This is my {w}.',words:[['eye','👁️','mắt'],['ear','👂','tai'],['nose','👃','mũi'],['mouth','👄','miệng'],['hand','✋','bàn tay'],['foot','🦶','bàn chân']]},
+ {id:'numbers',vi:'Con số',en:'Numbers',icon:'🔢',color:'#3B82F6',q:'What number is this?',qvi:'Đây là số mấy?',a:'It is {w}.',words:[['one','1️⃣','số 1'],['two','2️⃣','số 2'],['three','3️⃣','số 3'],['four','4️⃣','số 4'],['five','5️⃣','số 5'],['six','6️⃣','số 6']]},
+ {id:'food',vi:'Đồ ăn uống',en:'Food',icon:'🥛',color:'#F59E0B',q:'What do you want?',qvi:'Con muốn gì?',a:'I want {w}, please.',words:[['milk','🥛','sữa'],['rice','🍚','cơm'],['bread','🍞','bánh mì'],['water','💧','nước'],['cake','🍰','bánh kem'],['pizza','🍕','bánh pizza'],['juice','🧃','nước ép']]},
+ {id:'toys',vi:'Đồ chơi',en:'Toys',icon:'🧸',color:'#EC4899',q:'What toy do you like?',qvi:'Con thích đồ chơi nào?',a:'I like the {w}.',words:[['ball','⚽','quả bóng'],['doll','🪆','búp bê'],['car','🚗','xe ô tô'],['robot','🤖','người máy'],['kite','🪁','con diều'],['train','🚂','tàu hỏa']]},
+ {id:'clothes',vi:'Quần áo',en:'Clothes',icon:'👕',color:'#8B5CF6',q:'What is this?',qvi:'Đây là gì?',a:'It is my {w}.',words:[['hat','👒','cái mũ'],['shirt','👕','áo sơ mi'],['shoes','👟','đôi giày'],['socks','🧦','đôi tất'],['dress','👗','cái váy'],['coat','🧥','áo khoác']]},
+ {id:'nature',vi:'Thiên nhiên',en:'Nature',icon:'🌞',color:'#22C55E',q:'What do you see?',qvi:'Con thấy gì?',a:'I see the {w}.',words:[['sun','☀️','mặt trời'],['moon','🌙','mặt trăng'],['star','⭐','ngôi sao'],['rain','🌧️','cơn mưa'],['tree','🌳','cái cây'],['flower','🌸','bông hoa']]}
+];
+const TOPICS=TOPIC_DEF.map(t=>({...t,list:t.words.map(([en,emoji,vi])=>({id:t.id+':'+en,en,emoji,vi,tid:t.id}))}));
+const WORDMAP={};TOPICS.forEach(t=>t.list.forEach(w=>WORDMAP[w.id]=w));
+const TOTAL_WORDS=Object.keys(WORDMAP).length;
+const LEVELS=[
+ {n:1,name:'Nghe & chạm',desc:'Nghe từ, chạm vào hình đúng',icon:'👂'},
+ {n:2,name:'Nhìn & nói',desc:'Chọn từ, nói theo Tomi',icon:'🗣️'},
+ {n:3,name:'Ghép chữ',desc:'Ghép các chữ cái thành từ',icon:'🔤'},
+ {n:4,name:'Trò chuyện',desc:'Trả lời Tomi như bạn thật',icon:'💬'}
+];
+const STICKERS=['🦄','🚀','🐉','🎈','🎨','🧁','🌈','🏆','🎁','🪁','🦋','🐳','🍭','🎠','🚒','🛸','🐼','🦕','🎪','🍩','🧸','🎹','🏰','🌟'];
+const STARS_PER_GIFT=4;
+const PRAISE=[['Great job!','Giỏi lắm!'],['Awesome!','Tuyệt vời!'],['Well done!','Làm tốt lắm!'],['Super!','Siêu quá!'],['Wow!','Ôi hay quá!']];
+const OOPS=[['Try again!','Thử lại nào!'],['Almost!','Gần đúng rồi!'],['You can do it!','Con làm được mà!']];
+
+/* ---- Tien ich ---- */
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;};
+const art=w=>/^[aeiou]/.test(w)?'an':'a';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+
+/* ---- Luu tru (nhieu ho so) ---- */
+const STORE='lew_v2',OLD='lew_v1';
+const AVATARS=['🐣','🐻','🐰','🐸'];
+const defSave=()=>({name:'',avatar:'🐣',stars:{},bonus:0,words:{},recent:[],badges:[],days:[],minutes:0,sessions:0,reviews:0,spoke:0,duo:0,micMode:'',hist:[]});
+const defStore=()=>({v:2,profiles:[],cur:null,sound:true});
+function load(){
+  let st=defStore();
+  try{const raw=localStorage.getItem(STORE);
+    if(raw){const o=JSON.parse(raw);st={...st,sound:o.sound!==false,profiles:(o.profiles||[]).map((p,i)=>Object.assign(defSave(),p,{id:p.id||(Date.now()+i)}))};}
+    else{const old=localStorage.getItem(OLD);if(old){const o=JSON.parse(old);const p=Object.assign(defSave(),o,{id:Date.now()});if(!p.name)p.name='Bé';st.profiles=[p];st.sound=o.sound!==false;}}
+  }catch(e){}
+  st.cur=st.profiles.length===1?0:null;return st;
+}
+function persist(s){try{localStorage.setItem(STORE,JSON.stringify({v:2,profiles:s.profiles,sound:s.sound}));}catch(e){}}
+
+/* ---- Thong ke ---- */
+const wstat=(s,id)=>s.words[id]||{seen:0,c:0,w:0,st:0};
+const isMastered=o=>o&&o.c>=3&&o.st>=2;
+const isWeak=o=>o&&o.w>0&&o.st<2;
+const masteredCount=s=>Object.values(s.words).filter(isMastered).length;
+const totalStars=s=>Object.values(s.stars).reduce((a,b)=>a+b,0)+(s.bonus||0);
+const weakList=s=>Object.keys(s.words).filter(id=>WORDMAP[id]&&isWeak(s.words[id])).sort((a,b)=>(s.words[b].w-s.words[b].st)-(s.words[a].w-s.words[a].st)).map(id=>WORDMAP[id]);
+const accuracy=s=>{let c=0,w=0;Object.values(s.words).forEach(o=>{c+=o.c;w+=o.w;});return c+w?Math.round(100*c/(c+w)):null;};
+function streakDays(s){const set=new Set(s.days);let n=0;const d=new Date();if(!set.has(today())){d.setDate(d.getDate()-1);}
+  for(;;){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(set.has(k)){n++;d.setDate(d.getDate()-1);}else break;}return n;}
+const topicStars=(s,tid)=>[1,2,3,4].reduce((a,l)=>a+(s.stars[tid+'-'+l]||0),0);
+const topicUnlocked=(s,i)=>i===0||(s.stars[TOPICS[i-1].id+'-1']||0)>=1;
+const levelUnlocked=(s,tid,l)=>l===1||(s.stars[tid+'-'+(l-1)]||0)>=1;
+const BADGES=[
+ {id:'first',e:'🌱',n:'Bước đầu tiên',d:'Hoàn thành 1 bài',f:s=>s.sessions>=1},
+ {id:'s10',e:'⭐',n:'10 ngôi sao',d:'Đạt 10 sao',f:s=>totalStars(s)>=10},
+ {id:'s30',e:'🌟',n:'30 ngôi sao',d:'Đạt 30 sao',f:s=>totalStars(s)>=30},
+ {id:'s60',e:'🏅',n:'Siêu sao',d:'Đạt 60 sao',f:s=>totalStars(s)>=60},
+ {id:'perfect',e:'💯',n:'Hoàn hảo',d:'Được 3 sao ở một bài',f:s=>Object.values(s.stars).some(v=>v>=3)},
+ {id:'w10',e:'🧠',n:'Nhớ 10 từ',d:'Thuộc 10 từ',f:s=>masteredCount(s)>=10},
+ {id:'w30',e:'🎓',n:'Nhớ 30 từ',d:'Thuộc 30 từ',f:s=>masteredCount(s)>=30},
+ {id:'topic',e:'🏁',n:'Xong một chủ đề',d:'Qua đủ 4 cấp của 1 chủ đề',f:s=>TOPICS.some(t=>[1,2,3,4].every(l=>(s.stars[t.id+'-'+l]||0)>=1))},
+ {id:'streak3',e:'🔥',n:'3 ngày liền',d:'Học 3 ngày liên tiếp',f:s=>streakDays(s)>=3},
+ {id:'talker',e:'🗣️',n:'Bé nói giỏi',d:'Luyện nói 10 lần',f:s=>s.spoke>=10},
+ {id:'review',e:'📚',n:'Chăm ôn bài',d:'Ôn tập 3 lần',f:s=>s.reviews>=3},
+ {id:'duo',e:'🤝',n:'Bạn thân',d:'Chơi cùng nhau 1 lần',f:s=>s.duo>=1}
+];
+const computeBadges=s=>BADGES.filter(b=>b.f(s)).map(b=>b.id);
+const giftCount=s=>Math.min(STICKERS.length,Math.floor(totalStars(s)/STARS_PER_GIFT));
+
+/* ---- Am thanh: hieu ung (WebAudio) + phat am My (speechSynthesis) ---- */
+let AC=null,SOUND=true,VOICE=null;
+function ac(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC;}catch(e){return null;}}
+function tone(f,t0,d,type,v){const c=ac();if(!c||!SOUND)return;const o=c.createOscillator(),g=c.createGain();o.type=type||'triangle';o.frequency.value=f;const t=c.currentTime+t0;g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v||.15,t+.02);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05);}
+const sfx={
+ tap:()=>tone(660,0,.08),
+ ok:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.25)),
+ no:()=>{tone(300,0,.18,'sine',.12);tone(240,.14,.25,'sine',.12);},
+ win:()=>[523,659,784,659,784,1047,1319].forEach((f,i)=>tone(f,i*.12,.3)),
+ star:()=>{tone(988,0,.12,'square',.07);tone(1319,.1,.3,'square',.07);}
+};
+function pickVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]US/i.test(v.lang));VOICE=vs.find(v=>/google|samantha|aria|jenny|zira|female/i.test(v.name))||vs[0]||null;}catch(e){}}
+try{speechSynthesis.onvoiceschanged=pickVoice;pickVoice();}catch(e){}
+function say(text,o){o=o||{};if(!SOUND)return;try{if(!o.queue)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';if(VOICE)u.voice=VOICE;u.rate=o.rate||.8;u.pitch=1.15;
+  if(o.queue)speechSynthesis.speak(u);else setTimeout(()=>{try{speechSynthesis.speak(u);}catch(e){}},60);}catch(e){}}
+const canTTS=(()=>{try{return 'speechSynthesis' in window;}catch(e){return false;}})();
+
+/* ============ TOMI (nhan vat SVG) ============ */
+function Tomi({mood,size}){
+  mood=mood||'happy';size=size||110;
+  const eyes=mood==='cheer'
+    ?html`<path d="M66 90 Q76 76 86 90" stroke="#2D2A4A" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M114 90 Q124 76 134 90" stroke="#2D2A4A" stroke-width="5" fill="none" stroke-linecap="round"/>`
+    :html`<g class="blink"><ellipse cx="76" cy="86" rx="9" ry="12" fill="#2D2A4A"/><ellipse cx="124" cy="86" rx="9" ry="12" fill="#2D2A4A"/><circle cx="79" cy="81" r="3.5" fill="#fff"/><circle cx="127" cy="81" r="3.5" fill="#fff"/></g>`;
+  const mouth=mood==='cheer'?html`<path d="M82 112 Q100 142 118 112Z" fill="#7A1F3D"/><path d="M92 126 Q100 134 108 126" fill="#FF7A9A"/>`
+    :mood==='think'?html`<ellipse cx="100" cy="120" rx="6" ry="7" fill="#7A1F3D"/>`
+    :mood==='oops'?html`<path d="M86 124 Q100 110 114 124" stroke="#2D2A4A" stroke-width="4" fill="none" stroke-linecap="round"/>`
+    :html`<path d="M86 114 Q100 128 114 114" stroke="#2D2A4A" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  return html`<svg class=${'tomi '+(mood==='cheer'?'cheer':mood==='oops'?'oops':'')} width=${size} height=${size} viewBox="0 0 200 200" role="img" aria-label="Tomi, chú cáo nhỏ">
+    <g class="tail"><path d="M148 150 Q196 140 186 90 Q168 120 140 128Z" fill="#FF8A3D"/><path d="M186 90 Q178 100 172 110 Q188 112 190 96Z" fill="#fff"/></g>
+    <ellipse cx="100" cy="156" rx="46" ry="38" fill="#FF8A3D"/><ellipse cx="100" cy="164" rx="28" ry="26" fill="#FFF3E0"/>
+    <ellipse cx="68" cy="190" rx="16" ry="8" fill="#E5732A"/><ellipse cx="132" cy="190" rx="16" ry="8" fill="#E5732A"/>
+    <path d="M40 74 L46 18 L88 54Z" fill="#FF8A3D"/><path d="M52 64 L54 36 L74 54Z" fill="#FFC9A0"/>
+    <path d="M160 74 L154 18 L112 54Z" fill="#FF8A3D"/><path d="M148 64 L146 36 L126 54Z" fill="#FFC9A0"/>
+    <ellipse cx="100" cy="90" rx="64" ry="54" fill="#FF8A3D"/>
+    <path d="M42 102 Q100 160 158 102 Q146 134 100 138 Q54 134 42 102Z" fill="#FFF3E0"/>
+    ${eyes}
+    <ellipse cx="100" cy="104" rx="8" ry="6" fill="#2D2A4A"/>
+    <circle cx="58" cy="106" r="9" fill="#FF6B81" opacity=".45"/><circle cx="142" cy="106" r="9" fill="#FF6B81" opacity=".45"/>
+    ${mouth}
+    <path d="M62 140 Q100 160 138 140 L134 152 Q100 172 66 152Z" fill="#3B82F6"/>
+  </svg>`;
+}
+function Confetti(){const items=Array.from({length:22},(_,i)=>({e:rnd(['⭐','🎉','✨','🎈','🌟','💛']),l:Math.random()*95,d:Math.random()*1.2,s:Math.random()*1.4+2.6}));
+  return html`<div class="confetti" aria-hidden="true">${items.map((c,i)=>html`<span key=${i} style=${{left:c.l+'%',animationDelay:c.d+'s',animationDuration:c.s+'s'}}>${c.e}</span>`)}</div>`;}
+const Stars=({n,max})=>html`<span class="stars">${Array.from({length:max||3},(_,i)=>i<n?'⭐':'☆')}</span>`;
+
+/* ============ BO TAO CAU HOI + DIEU CHINH DO KHO ============ */
+function choiceCount(save,level){
+  const base=level<=1?2:3;const r=save.recent.slice(-10);if(r.length<4)return base;
+  const acc=r.reduce((a,b)=>a+b,0)/r.length;
+  if(acc>=.85)return Math.min(4,base+1);if(acc<.55)return Math.max(2,base-1);return base;
+}
+function seqWords(list,N,save){
+  const out=[...list];
+  while(out.length<N){
+    const weights=list.map(w=>{const o=save.words[w.id];return 1+(isWeak(o)?3:0)+(!o?1:0);});
+    const tot=weights.reduce((a,b)=>a+b,0);let r=Math.random()*tot,k=0;for(;k<list.length-1&&r>weights[k];k++)r-=weights[k];out.push(list[k]);
+  }
+  let best=shuffle(out).slice(0,N);
+  for(let t=0;t<30;t++){let ok=true;for(let i=1;i<best.length;i++)if(best[i].id===best[i-1].id){ok=false;break;}if(ok)break;best=shuffle(out).slice(0,N);}
+  return best;
+}
+function distract(word,n){const t=TOPICS.find(x=>x.id===word.tid);const others=shuffle(t.list.filter(w=>w.id!==word.id)).slice(0,Math.max(1,n-1));return shuffle([word,...others]);}
+function makeQ(type,word,save,level){
+  const cc=choiceCount(save,level);const t=TOPICS.find(x=>x.id===word.tid);
+  if(type==='pick')return {type,word,choices:distract(word,cc)};
+  if(type==='seeword')return {type,word,choices:distract(word,Math.max(3,cc))};
+  if(type==='spell')return {type,word,extra:cc>=4?2:cc>=3?1:0};
+  if(type==='talk'){
+    const fmt=w=>t.a.replace('{art}',art(w.en)).replace('{w}',w.en);
+    return {type,word,choices:distract(word,3).map(w=>({en:w.en,s:fmt(w)})),question:t.q,qvi:t.qvi};
+  }
+  return {type:'speak',word};
+}
+const PATTERN={1:['pick','pick','pick','pick','pick','pick','pick','pick'],
+ 2:['pick','seeword','speak','pick','seeword','pick','speak','seeword'],
+ 3:['spell','pick','spell','seeword','spell','speak','spell','spell'],
+ 4:['talk','talk','spell','talk','seeword','talk','speak','talk']};
+function buildLevel(topic,level,save){
+  const words=seqWords(topic.list,8,save);
+  return words.map((w,i)=>makeQ(PATTERN[level][i],w,save,level));
+}
+function buildReview(save){
+  let ws=weakList(save).slice(0,6);
+  if(ws.length<5){const extra=Object.keys(save.words).filter(id=>WORDMAP[id]&&!ws.includes(WORDMAP[id])&&save.words[id].seen>0).sort((a,b)=>save.words[a].st-save.words[b].st).slice(0,5-ws.length).map(id=>WORDMAP[id]);ws=ws.concat(extra);}
+  ws=shuffle(ws);const types=['pick','seeword','pick','seeword','pick','seeword'];
+  const qs=ws.map((w,i)=>makeQ(types[i%types.length],w,save,2));
+  if(ws.length)qs.push(makeQ('speak',ws[0],save,2));
+  return qs;
+}
+
+/* ============ CAC LOAI CAU HOI ============ */
+function PickPic({q,onDone,react}){
+  const [bad,setBad]=useState([]);const [ok,setOk]=useState(false);const tries=useRef(0);
+  useEffect(()=>{const t=setTimeout(()=>say(q.word.en),400);return()=>clearTimeout(t);},[]);
+  const tap=c=>{if(ok||bad.includes(c.id))return;
+    if(c.id===q.word.id){setOk(true);sfx.ok();say(q.word.en);react('ok');onDone(tries.current===0);}
+    else{tries.current++;setBad([...bad,c.id]);sfx.no();react(tries.current>=2?'hint':'bad');}};
+  return html`<div style=${{display:'flex',flexDirection:'column',gap:'14px',alignItems:'center'}}>
+    <div class="row"><button class="speaker" aria-label="Nghe lại" onClick=${()=>say(q.word.en)}>🔊</button><div class="hl">Nghe và chạm vào hình đúng</div></div>
+    <div class="grid g2" style=${{width:'100%'}}>${q.choices.map(c=>html`<button key=${c.id} aria-label=${c.vi} class=${'tile'+(bad.includes(c.id)?' bad':'')+(ok&&c.id===q.word.id?' good':'')+(!ok&&tries.current>=2&&c.id===q.word.id?' pulse':'')} onClick=${()=>tap(c)}><span class="em">${c.emoji}</span></button>`)}</div></div>`;
+}
+function SeeWord({q,onDone,react}){
+  const [bad,setBad]=useState([]);const [ok,setOk]=useState(false);const tries=useRef(0);
+  const tap=c=>{if(ok||bad.includes(c.id))return;say(c.en);
+    if(c.id===q.word.id){setOk(true);sfx.ok();react('ok');onDone(tries.current===0);}
+    else{tries.current++;setBad([...bad,c.id]);sfx.no();react(tries.current>=2?'hint':'bad');}};
+  return html`<div style=${{display:'flex',flexDirection:'column',gap:'14px'}}>
+    <div class="stage"><div class="big">${q.word.emoji}</div><div class="small">${ok?q.word.vi:'Chọn từ tiếng Anh đúng'}</div></div>
+    <div class="grid" style=${{gridTemplateColumns:'1fr'}}>${q.choices.map(c=>html`<button key=${c.id} class=${'wbtn'+(bad.includes(c.id)?' bad':'')+(ok&&c.id===q.word.id?' good':'')+(!ok&&tries.current>=2&&c.id===q.word.id?' pulse':'')} onClick=${()=>tap(c)}>${c.en}</button>`)}</div></div>`;
+}
+function Spell({q,onDone,react}){
+  const w=q.word.en.toUpperCase();
+  const mk=()=>{const abc='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').filter(x=>!w.includes(x));let L=w.split('').concat(shuffle(abc).slice(0,q.extra));
+    let s=shuffle(L);for(let i=0;i<10&&s.slice(0,w.length).join('')===w;i++)s=shuffle(L);return s.map((ch,i)=>({id:i,ch,used:false}));};
+  const [tiles,setTiles]=useState(mk);const [slots,setSlots]=useState(Array(w.length).fill(null));
+  const [wrong,setWrong]=useState(0);const [shk,setShk]=useState(false);const [fin,setFin]=useState(false);const [lock,setLock]=useState(0);
+  useEffect(()=>{const t=setTimeout(()=>say(q.word.en),400);return()=>clearTimeout(t);},[]);
+  const tapTile=t=>{if(fin||shk||t.used)return;const k=slots.indexOf(null);if(k<0)return;
+    const ns=[...slots];ns[k]=t.id;const nt=tiles.map(x=>x.id===t.id?{...x,used:true}:x);setSlots(ns);setTiles(nt);sfx.tap();
+    if(!ns.includes(null)){const guess=ns.map(id=>tiles.find(x=>x.id===id).ch).join('');
+      if(guess===w){setFin(true);sfx.ok();say(q.word.en);react('ok');onDone(wrong===0);}
+      else{const nw=wrong+1;setWrong(nw);sfx.no();react(nw>=2?'hint':'bad');setShk(true);
+        setTimeout(()=>{setShk(false);let base=tiles.map(x=>({...x,used:false}));let sl=Array(w.length).fill(null);let lk=0;
+          if(nw>=2){const f=base.find(x=>x.ch===w[0]);if(f){base=base.map(x=>x.id===f.id?{...x,used:true}:x);sl[0]=f.id;lk=1;}}
+          setTiles(base);setSlots(sl);setLock(lk);},650);}}};
+  const tapSlot=k=>{if(fin||shk||slots[k]==null||k<lock)return;const id=slots[k];const ns=[...slots];ns[k]=null;setSlots(ns);setTiles(tiles.map(x=>x.id===id?{...x,used:false}:x));sfx.tap();};
+  return html`<div style=${{display:'flex',flexDirection:'column',gap:'14px'}}>
+    <div class="stage"><div class="big" style=${{fontSize:'90px'}}>${q.word.emoji}</div><div class="row"><button class="speaker" style=${{width:56,height:56,fontSize:26}} aria-label="Nghe lại" onClick=${()=>say(q.word.en)}>🔊</button><span class="small">${q.word.vi}</span></div></div>
+    <div class=${'slots'+(shk?' shake':'')}>${slots.map((id,k)=>html`<button key=${k} class=${'slot'+(id!=null?' f':'')+(k<lock&&id!=null?' lock':'')} aria-label=${'Ô chữ '+(k+1)} onClick=${()=>tapSlot(k)}>${id!=null?tiles.find(x=>x.id===id).ch:''}</button>`)}</div>
+    <div class="letters">${tiles.map(t=>html`<button key=${t.id} class=${'letter'+(t.used?' used':'')} onClick=${()=>tapTile(t)}>${t.ch}</button>`)}</div>
+    <div class="small center">Chạm các chữ cái theo đúng thứ tự. Chạm ô chữ để lấy lại.</div></div>`;
+}
+/* Luyen noi: dung nhan dien giong noi neu thiet bi cho phep, neu khong thi be tu bam "Con noi roi" */
+function Speak({q,onDone,react,noteMic}){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const [mode,setMode]=useState(SR?'auto':'manual');const [state,setState]=useState('idle');const [heard,setHeard]=useState('');const [ok,setOk]=useState(false);const tries=useRef(0);const rec=useRef(null);
+  useEffect(()=>{const t=setTimeout(()=>say(q.word.en,{rate:.7}),400);return()=>{clearTimeout(t);try{rec.current&&rec.current.abort();}catch(e){}};},[]);
+  const finish=(first)=>{setOk(true);sfx.ok();react('ok');onDone(first);};
+  const manualDone=()=>{if(ok)return;finish(true);};
+  const listen=()=>{
+    if(ok||state==='listening')return;
+    try{const r=new SR();rec.current=r;r.lang='en-US';r.interimResults=false;r.maxAlternatives=5;
+      r.onresult=e=>{const alts=[];for(let i=0;i<e.results[0].length;i++)alts.push(e.results[0][i].transcript.toLowerCase());setHeard(alts[0]||'');
+        const target=q.word.en.toLowerCase();const hit=alts.some(a=>a.split(/\s+/).includes(target)||a.includes(target));
+        setState('idle');
+        if(hit){noteMic('auto');finish(tries.current===0);}
+        else{tries.current++;sfx.no();if(tries.current>=2){react('ok');noteMic('auto');finish(false);}else react('bad');}};
+      r.onerror=e=>{setState('idle');if(e&&/not-allowed|service-not-allowed|audio-capture|network|language-not-supported/.test(e.error)){setMode('manual');noteMic('manual');}};
+      r.onend=()=>setState(s=>s==='listening'?'idle':s);
+      r.start();setState('listening');}
+    catch(e){setMode('manual');noteMic('manual');}
+  };
+  return html`<div style=${{display:'flex',flexDirection:'column',gap:'14px',alignItems:'center'}}>
+    <div class="stage" style=${{width:'100%'}}><div class="big">${q.word.emoji}</div><div class="word">${q.word.en}</div><div class="small">${q.word.vi}</div></div>
+    <button class="btn sun" onClick=${()=>say(q.word.en,{rate:.65})}>🔊 Nghe Tomi nói</button>
+    ${mode==='auto'
+      ?html`<button class=${'btn '+(state==='listening'?'berry':'go')} disabled=${ok} onClick=${listen}>${state==='listening'?'👂 Tomi đang nghe...':'🎤 Con nói đi!'}</button>
+        ${heard&&!ok?html`<div class="small">Tomi nghe được: “${heard}”. Thử lại nhé!</div>`:null}
+        <button class="btn white" style=${{minHeight:56,fontSize:18}} disabled=${ok} onClick=${manualDone}>Con đã nói xong rồi ✔</button>`
+      :html`<button class="btn go" disabled=${ok} onClick=${manualDone}>🎤 Con nói xong rồi!</button>
+        <div class="small center">Điện thoại chưa cho phép micro nên Tomi tin bé nhé. Bé nói to theo Tomi rồi bấm nút xanh.</div>`}
+  </div>`;
+}
+function Talk({q,onDone,react}){
+  const [bad,setBad]=useState([]);const [ok,setOk]=useState(false);const tries=useRef(0);
+  useEffect(()=>{const t=setTimeout(()=>say(q.question),400);return()=>clearTimeout(t);},[]);
+  const tap=c=>{if(ok||bad.includes(c.en))return;say(c.s);
+    if(c.en===q.word.en){setOk(true);sfx.ok();react('ok');onDone(tries.current===0);}
+    else{tries.current++;setBad([...bad,c.en]);sfx.no();react(tries.current>=2?'hint':'bad');}};
+  return html`<div style=${{display:'flex',flexDirection:'column',gap:'14px'}}>
+    <div class="stage"><div class="big" style=${{fontSize:'96px'}}>${q.word.emoji}</div>
+      <div class="row"><button class="speaker" style=${{width:56,height:56,fontSize:26}} aria-label="Nghe lại" onClick=${()=>say(q.question)}>🔊</button><div><div class="hl" style=${{fontSize:24}}>${q.question}</div><div class="small">${q.qvi}</div></div></div></div>
+    <div class="grid" style=${{gridTemplateColumns:'1fr'}}>${q.choices.map(c=>html`<button key=${c.en} class=${'sent'+(bad.includes(c.en)?' bad':'')+(ok&&c.en===q.word.en?' good':'')+(!ok&&tries.current>=2&&c.en===q.word.en?' pulse':'')} onClick=${()=>tap(c)}>${c.s}</button>`)}</div></div>`;
+}
+const QTYPES={pick:PickPic,seeword:SeeWord,spell:Spell,speak:Speak,talk:Talk};
+const QHINT={pick:['Listen and tap!','Nghe và chạm nhé!'],seeword:['Which word?','Từ nào đúng?'],spell:['Spell it!','Ghép chữ nào!'],speak:['Say it!','Nói theo Tomi nào!'],talk:['Let us talk!','Mình trò chuyện nhé!']};
+
+/* ============ MAN HINH CHOI ============ */
+function Game({qs,players,onFinish,onExit,onAnswer,noteMic}){
+  const hintFor=qq=>(qq.p!=null&&players)?['Your turn!','Lượt của '+players[qq.p].name+'. '+QHINT[qq.type][1]]:QHINT[qq.type];
+  const [i,setI]=useState(0);const [res,setRes]=useState([]);const [mood,setMood]=useState('happy');const [msg,setMsg]=useState(()=>hintFor(qs[0]));const [rest,setRest]=useState(false);const t0=useRef(Date.now());const busy=useRef(false);
+  useEffect(()=>{const t=setTimeout(()=>setRest(true),600000);return()=>clearTimeout(t);},[]);
+  const q=qs[i];
+  const react=k=>{if(k==='ok'){const p=rnd(PRAISE);setMood('cheer');setMsg(p);say(p[0],{queue:true});}
+    else if(k==='bad'){const p=rnd(OOPS);setMood('oops');setMsg(p);say(p[0],{queue:true});setTimeout(()=>setMood('happy'),700);}
+    else{setMood('think');setMsg(['Look at the glowing one!','Nhìn đáp án đang nhấp nháy nhé!']);}};
+  const done=ok=>{if(busy.current)return;busy.current=true;onAnswer(q.word,ok,q.type,q);const r=[...res,ok];setRes(r);
+    setTimeout(()=>{if(i+1>=qs.length)onFinish(r,(Date.now()-t0.current)/60000);else{busy.current=false;setI(i+1);setMood('happy');setMsg(hintFor(qs[i+1]));}},1500);};
+  const Q=QTYPES[q.type];
+  return html`<div class="app">
+    <div class="top"><button class="iconbtn" aria-label="Thoát" onClick=${onExit}>✕</button><div class="dots" aria-label=${'Câu '+(i+1)+' trên '+qs.length}>${qs.map((_,k)=>html`<div key=${k} class=${'dot'+(k<i?' on':k===i?' cur':'')}></div>`)}</div></div>
+    ${players?html`<div class="row" style=${{justifyContent:'center'}}>${players.map((pl,k)=>html`<div key=${k} class=${'chip'+(q.p===k?' on':'')}>${pl.avatar} ${pl.name}</div>`)}</div>`:null}
+    <div class="tomirow"><${Tomi} mood=${mood} size=${92}/><div class="bubble"><div>${msg[0]}</div><div class="vi">${msg[1]}</div></div></div>
+    <${Q} key=${i} q=${q} onDone=${done} react=${react} noteMic=${noteMic}/>
+    ${rest?html`<div class="modal"><div class="card center"><${Tomi} mood="happy" size=${120}/><h2 style=${{margin:'4px 0'}}>Nghỉ mắt một chút nhé!</h2><p class="small">Các bé đã chơi 10 phút rồi. Nhìn ra xa 20 giây rồi chơi tiếp nào.</p><button class="btn go" onClick=${()=>setRest(false)}>Chơi tiếp</button></div></div>`:null}
+  </div>`;
+}
+
+/* ============ HOC TU MOI ============ */
+function Learn({topic,onDone,onExit,onSeen}){
+  const [i,setI]=useState(0);const w=topic.list[i];const last=i===topic.list.length-1;
+  useEffect(()=>{onSeen(w);const t=setTimeout(()=>say(w.en,{rate:.7}),350);return()=>clearTimeout(t);},[i]);
+  return html`<div class="app">
+    <div class="top"><button class="iconbtn" aria-label="Thoát" onClick=${onExit}>✕</button><h2>${topic.icon} Học từ: ${topic.vi}</h2></div>
+    <div class="dots">${topic.list.map((_,k)=>html`<div key=${k} class=${'dot'+(k<i?' on':k===i?' cur':'')}></div>`)}</div>
+    <div class="stage" style=${{padding:'22px 14px',flex:1,justifyContent:'center'}} key=${i}>
+      <div class="big" style=${{fontSize:'140px'}}>${w.emoji}</div>
+      <div class="word" style=${{fontSize:60}}>${w.en}</div>
+      <div class="hl" style=${{fontSize:24,opacity:.8}}>${w.vi}</div>
+      <button class="speaker" style=${{marginTop:10,width:84,height:84,fontSize:40}} aria-label="Nghe" onClick=${()=>{sfx.tap();say(w.en,{rate:.65});}}>🔊</button>
+      <div class="small">Chạm loa để nghe lại và nói theo Tomi</div>
+    </div>
+    <div class="row">
+      <button class="btn white" style=${{width:90,flex:'none'}} disabled=${i===0} aria-label="Từ trước" onClick=${()=>setI(i-1)}>◀</button>
+      ${last?html`<button class="btn go" onClick=${onDone}>Chơi thôi! 🎮</button>`:html`<button class="btn fox" onClick=${()=>{sfx.tap();setI(i+1);}}>Từ tiếp theo ▶</button>`}
+    </div></div>`;
+}
+
+/* ============ MAN HINH CHINH ============ */
+function Home({save,count,go}){
+  const weak=weakList(save);const ts=totalStars(save);
+  const msg=weak.length>=3?['Let us review!','Mình ôn lại vài từ nhé!']:save.sessions===0?['Let us play!','Mình cùng chơi nhé!']:['Welcome back!','Chào mừng con quay lại!'];
+  useEffect(()=>{const t=setTimeout(()=>say(msg[0]),500);return()=>clearTimeout(t);},[]);
+  return html`<div class="app">
+    <div class="top"><div class="pill">⭐ ${ts}</div><h2 class="center">Little English World</h2><button class="iconbtn" aria-label="Khu vực phụ huynh" onClick=${()=>go('gate')}>🔒</button></div>
+    <div class="tomirow" style=${{justifyContent:'center'}}><${Tomi} mood="cheer" size=${140}/></div>
+    <div class="bubble" style=${{flex:'none',textAlign:'center'}}><div>Hello, ${save.avatar} ${save.name}!</div><div class="vi">${msg[0]} ${msg[1]}</div></div>
+    <button class="btn go" style=${{minHeight:84,fontSize:30}} onClick=${()=>{sfx.tap();go('map');}}>▶ Chơi nào!</button>
+    <button class="btn fox" disabled=${weak.length===0} onClick=${()=>go('review')}>🔁 Ôn tập ${weak.length?'('+weak.length+' từ)':''}</button>
+    <button class="btn berry" onClick=${()=>go('duo')}>👫 Chơi cùng nhau</button>
+    <div class="row"><button class="btn sun" onClick=${()=>go('rewards')}>🎁 Quà tặng</button><button class="btn white" onClick=${()=>go('who')}>🔄 Đổi bé</button></div>
+    ${weak.length===0&&save.sessions>0?html`<div class="small center">Chưa có từ nào cần ôn. Bé giỏi quá!</div>`:null}
+  </div>`;
+}
+function Who({store,go,pick,add}){
+  const [adding,setAdding]=useState(store.profiles.length===0);const [nm,setNm]=useState('');
+  useEffect(()=>{const t=setTimeout(()=>say(store.profiles.length?'Who is playing?':'What is your name?'),500);return()=>clearTimeout(t);},[]);
+  const submit=()=>{if(nm.trim()){sfx.ok();add(nm.trim());}};
+  return html`<div class="app">
+    <div class="top">${store.cur!=null?html`<button class="iconbtn" aria-label="Quay lại" onClick=${()=>go('home')}>◀</button>`:null}<h2>${store.profiles.length?'Ai đang chơi?':'Chào bé! Tên bé là gì?'}</h2></div>
+    <div class="center"><${Tomi} mood="cheer" size=${120}/></div>
+    ${store.profiles.length?html`<div class="grid g2">${store.profiles.map((p,i)=>html`<button key=${p.id} class="kid" onClick=${()=>{sfx.tap();pick(i);}}><span class="av">${p.avatar}</span><span class="n">${p.name}</span><span class="s">⭐ ${totalStars(p)}</span></button>`)}</div>`:null}
+    ${adding?html`<div class="card"><label class="small" for="kidname">Tên của bé</label><input class="txt" id="kidname" maxlength="14" placeholder="Ví dụ: Mia" value=${nm} onInput=${e=>setNm(e.target.value)} onKeyDown=${e=>{if(e.key==='Enter')submit();}}/><div style=${{height:10}}></div><button class="btn grape" disabled=${!nm.trim()} onClick=${submit}>Xong rồi!</button></div>`
+      :store.profiles.length<4?html`<button class="btn sun" onClick=${()=>setAdding(true)}>➕ Thêm bé</button>`:null}
+    <div class="small center">Mỗi bé có sao, quà và từ cần ôn riêng.</div>
+  </div>`;
+}
+function Duo({store,go,start,toast}){
+  const ps=store.profiles;const [sel,setSel]=useState(ps.length===2?[0,1]:[]);
+  const tog=i=>{sfx.tap();setSel(s=>s.includes(i)?s.filter(x=>x!==i):s.length>=2?[s[1],i]:[...s,i]);};
+  if(ps.length<2)return html`<div class="app"><div class="top"><button class="iconbtn" aria-label="Quay lại" onClick=${()=>go('home')}>◀</button><h2>Chơi cùng nhau</h2></div>
+    <div class="center"><${Tomi} mood="think" size=${120}/></div><div class="card center"><div class="hl">Cần có hồ sơ của 2 bé</div><div class="small">Thêm bé thứ hai rồi quay lại nhé.</div></div><button class="btn grape" onClick=${()=>go('who')}>➕ Thêm bé</button></div>`;
+  return html`<div class="app"><div class="top"><button class="iconbtn" aria-label="Quay lại" onClick=${()=>go('home')}>◀</button><h2>Chơi cùng nhau</h2></div>
+    <div class="small">Hai bé thay phiên nhau trả lời. Mỗi bé được hỏi theo cấp độ của riêng mình, điểm lưu vào hồ sơ từng bé.</div>
+    <div class="hl">1. Chọn 2 bạn chơi</div>
+    <div class="row" style=${{flexWrap:'wrap'}}>${ps.map((p,i)=>html`<button key=${p.id} class=${'chip'+(sel.includes(i)?' on':'')} style=${{opacity:sel.includes(i)?1:.7}} onClick=${()=>tog(i)}>${p.avatar} ${p.name}</button>`)}</div>
+    <div class="hl">2. Chọn chủ đề</div>
+    <div class="grid g2">${TOPICS.map(t=>html`<button key=${t.id} class="topic" style=${{background:t.color,minHeight:120}} onClick=${()=>{if(sel.length===2)start(sel,t.id);else{sfx.no();toast('Chọn đủ 2 bạn trước nhé!');}}}><span class="e" style=${{fontSize:46}}>${t.icon}</span><span class="n">${t.vi}</span></button>`)}</div>
+  </div>`;
+}
+function DuoResult({info,go}){
+  useEffect(()=>{sfx.win();say('Great team!',{queue:true});},[]);
+  return html`<div class="app center"><${Confetti}/>
+    <${Tomi} mood="cheer" size=${150}/>
+    <h2 style=${{margin:0,fontSize:30}}>Cả hai bạn giỏi lắm!</h2>
+    <div class="small">Mỗi bé nhận thêm ${'⭐'.repeat(info.bonus)} vào hồ sơ của mình</div>
+    <div class="grid g2">${info.kids.map((k,i)=>html`<div key=${i} class="card"><div style=${{fontSize:52}}>${k.avatar}</div><div class="hl" style=${{fontSize:22}}>${k.name}</div><div>Đúng ngay lần đầu</div><div class="hl" style=${{fontSize:30}}>${k.c}/${k.n}</div>
+      ${k.newSticker?html`<div style=${{fontSize:44,animation:'pop .6s'}}>${k.newSticker}</div><div class="small">Hình dán mới!</div>`:null}
+      ${k.newBadges.map(id=>{const b=BADGES.find(x=>x.id===id);return html`<div key=${id} class="small">${b.e} ${b.n}</div>`;})}</div>`)}</div>
+    <div style=${{flex:1}}></div>
+    <button class="btn go" onClick=${()=>go('duo')}>🔁 Chơi tiếp cùng nhau</button>
+    <button class="btn white" onClick=${()=>go('home')}>🏠 Về trang chủ</button>
+  </div>`;
+}
+function MapScreen({save,go,toast}){
+  return html`<div class="app">
+    <div class="top"><button class="iconbtn" aria-label="Về trang chủ" onClick=${()=>go('home')}>🏠</button><h2>Chọn chủ đề</h2><div class="pill">⭐ ${totalStars(save)}</div></div>
+    <div class="grid g2">${TOPICS.map((t,i)=>{const un=topicUnlocked(save,i);return html`<button key=${t.id} class=${'topic'+(un?'':' lock')} style=${{background:t.color}} onClick=${()=>{if(un){sfx.tap();go('topic',{tid:t.id});}else{sfx.no();toast('Hoàn thành cấp 1 của "'+TOPICS[i-1].vi+'" để mở nhé!');}}}>
+      ${un?null:html`<span class="lockmark">🔒</span>`}<span class="e">${t.icon}</span><span class="n">${t.vi}</span><span class="s">${t.en} · ⭐ ${topicStars(save,t.id)}/12</span></button>`;})}</div>
+  </div>`;
+}
+function TopicScreen({tid,save,go,toast}){
+  const t=TOPICS.find(x=>x.id===tid);
+  return html`<div class="app">
+    <div class="top"><button class="iconbtn" aria-label="Quay lại" onClick=${()=>go('map')}>◀</button><h2>${t.icon} ${t.vi} · ${t.en}</h2></div>
+    <div class="mini">${t.list.map(w=>html`<button key=${w.id} aria-label=${w.en} onClick=${()=>{sfx.tap();say(w.en,{rate:.7});}}>${w.emoji}<small>${w.en}</small></button>`)}</div>
+    <div class="small center">Chạm vào hình để nghe từ</div>
+    <button class="btn sun" onClick=${()=>go('learn',{tid,then:null})}>📖 Học từ mới cùng Tomi</button>
+    ${LEVELS.map(L=>{const un=levelUnlocked(save,tid,L.n);const st=save.stars[tid+'-'+L.n]||0;
+      return html`<button key=${L.n} class=${'lv'+(un?'':' lock')} onClick=${()=>{if(!un){sfx.no();toast('Được ít nhất 1 sao ở cấp '+(L.n-1)+' để mở cấp này!');return;}
+        const seen=t.list.some(w=>save.words[w.id]&&save.words[w.id].seen>0);
+        if(L.n===1&&!seen)go('learn',{tid,then:{level:1}});else go('game',{tid,level:L.n});}}>
+        <span class="num">${un?L.n:'🔒'}</span><span class="t">${L.icon} ${L.name}<span>${L.desc}</span></span><${Stars} n=${st}/></button>`;})}
+  </div>`;
+}
+function Result({info,go,save}){
+  const {stars,c,n,newBadges,newSticker,mode,tid,level}=info;
+  const [shown,setShown]=useState(0);
+  useEffect(()=>{sfx.win();say(stars===3?'Amazing!':'Good job!',{queue:true});const ts=[];for(let k=1;k<=stars;k++)ts.push(setTimeout(()=>{setShown(k);sfx.star();},500*k));return()=>ts.forEach(clearTimeout);},[]);
+  const canNext=mode==='level'&&level<4&&levelUnlocked(save,tid,level+1);
+  return html`<div class="app center"><${Confetti}/>
+    <${Tomi} mood="cheer" size=${150}/>
+    <h2 style=${{margin:0,fontSize:32}}>${stars===3?'Tuyệt vời!':stars===2?'Giỏi lắm!':'Cố lên, con làm tốt!'}</h2>
+    <div style=${{fontSize:60,letterSpacing:6}}>${[0,1,2].map(k=>html`<span key=${k} style=${{display:'inline-block',animation:k<shown?'pop .5s':'none',opacity:k<shown?1:.25}}>${k<shown?'⭐':'☆'}</span>`)}</div>
+    <div class="card"><div class="hl" style=${{fontSize:24}}>Đúng ngay lần đầu: ${c}/${n} câu</div></div>
+    ${newSticker?html`<div class="card" style=${{animation:'pop .6s'}}><div class="hl">🎁 Quà mới!</div><div style=${{fontSize:70}}>${newSticker}</div><div class="small">Hình dán mới đã vào bộ sưu tập</div></div>`:null}
+    ${newBadges.length?html`<div class="card"><div class="hl">🏅 Huy hiệu mới!</div>${newBadges.map(id=>{const b=BADGES.find(x=>x.id===id);return html`<div key=${id} style=${{fontSize:22}}>${b.e} ${b.n}</div>`;})}</div>`:null}
+    <div style=${{flex:1}}></div>
+    ${canNext?html`<button class="btn go" onClick=${()=>go('game',{tid,level:level+1})}>Cấp tiếp theo ▶</button>`:null}
+    ${mode==='level'?html`<button class="btn fox" onClick=${()=>go('game',{tid,level})}>🔁 Chơi lại</button><button class="btn white" onClick=${()=>go('topic',{tid})}>Về chủ đề</button>`:html`<button class="btn go" onClick=${()=>go('home')}>🏠 Về trang chủ</button>`}
+  </div>`;
+}
+function Rewards({save,go}){
+  const g=giftCount(save);const ts=totalStars(save);const next=STARS_PER_GIFT-(ts%STARS_PER_GIFT);
+  return html`<div class="app"><div class="top"><button class="iconbtn" aria-label="Về trang chủ" onClick=${()=>go('home')}>🏠</button><h2>Quà tặng của bé</h2><div class="pill">⭐ ${ts}</div></div>
+    <div class="card"><div class="hl">Hình dán ${g}/${STICKERS.length}</div>
+      ${g<STICKERS.length?html`<div class="small">Còn ${next} sao nữa để nhận hình dán mới</div><div class="bar" style=${{marginTop:6}}><i style=${{width:(100*(STARS_PER_GIFT-next)/STARS_PER_GIFT)+'%'}}></i></div>`:html`<div class="small">Bé đã sưu tầm đủ rồi!</div>`}
+      <div class="grid3" style=${{gridTemplateColumns:'repeat(6,1fr)',marginTop:10,gap:6}}>${STICKERS.map((s,i)=>html`<div key=${i} class=${'sticker'+(i<g?'':' off')} style=${{fontSize:i<g?30:20}}>${i<g?s:'?'}</div>`)}</div></div>
+    <div class="hl">Huy hiệu (${save.badges.length}/${BADGES.length})</div>
+    <div class="grid3">${BADGES.map(b=>html`<div key=${b.id} class=${'badge'+(save.badges.includes(b.id)?'':' off')}><span class="e">${b.e}</span>${b.n}<div class="small" style=${{fontSize:12}}>${b.d}</div></div>`)}</div>
+  </div>`;
+}
+/* ============ KHU VUC PHU HUYNH ============ */
+function Gate({go,onOk}){
+  const [ab]=useState(()=>[3+Math.floor(Math.random()*6),3+Math.floor(Math.random()*6)]);const [v,setV]=useState('');const [err,setErr]=useState(false);
+  const check=()=>{if(parseInt(v,10)===ab[0]*ab[1])onOk();else{setErr(true);setV('');}};
+  return html`<div class="app"><div class="top"><button class="iconbtn" aria-label="Quay lại" onClick=${()=>go('home')}>◀</button><h2>Khu vực phụ huynh</h2></div>
+    <div class="card center"><p class="hl" style=${{fontSize:22}}>Dành cho người lớn. Hãy trả lời để vào:</p><div style=${{fontSize:46,fontWeight:800}}>${ab[0]} × ${ab[1]} = ?</div>
+    <input class="txt" id="gateanswer" inputmode="numeric" pattern="[0-9]*" value=${v} onInput=${e=>{setV(e.target.value.replace(/\D/g,''));setErr(false);}} style=${{textAlign:'center',margin:'10px 0'}}/>
+    ${err?html`<div class="small" style=${{color:'#C0264B'}}>Chưa đúng, thử lại nhé.</div>`:null}
+    <button class="btn grape" disabled=${!v} onClick=${check}>Vào</button></div></div>`;
+}
+function Parent({store,go,ops}){
+  const ps=store.profiles;const [sel,setSel]=useState(store.cur!=null?store.cur:0);const [confirm,setConfirm]=useState(null);
+  const i=Math.min(sel,Math.max(0,ps.length-1));const save=ps[i];
+  const [nm,setNm]=useState(save?save.name:'');
+  useEffect(()=>{setNm(save?save.name:'');setConfirm(null);},[i]);
+  if(!save)return html`<div class="app"><div class="top"><button class="iconbtn" aria-label="Về trang chủ" onClick=${()=>go('who')}>🏠</button><h2>Khu vực phụ huynh</h2></div><div class="card">Chưa có hồ sơ bé nào.</div></div>`;
+  const weak=weakList(save);const acc=accuracy(save);
+  const weakTopic=(()=>{const m={};weak.forEach(w=>m[w.tid]=(m[w.tid]||0)+1);const k=Object.keys(m).sort((a,b)=>m[b]-m[a])[0];return k?TOPICS.find(t=>t.id===k):null;})();
+  const tip=save.sessions===0?'Bé chưa học bài nào. Mời bé bắt đầu với chủ đề Con vật, mỗi lần 5–10 phút.':weakTopic?'Chủ đề cần ôn nhiều nhất: '+weakTopic.vi+'. Dùng nút Ôn tập ở trang chủ hoặc chơi lại cấp 1–2 của chủ đề này.':acc!==null&&acc>=85?'Bé đang học rất tốt. Có thể cho bé thử cấp 3–4 để ghép chữ và trò chuyện.':'Tiếp tục mỗi ngày 5–10 phút, ưu tiên nghe và nói cùng bé.';
+  const fmt=ts=>{const d=new Date(ts);return d.getDate()+'/'+(d.getMonth()+1);};
+  const label=h=>h.t==='review'?'Ôn tập':h.t==='duo'?'Cùng nhau · '+((TOPICS.find(x=>x.id===h.tp)||{}).vi||''):((TOPICS.find(x=>x.id===h.t)||{}).vi||'')+' · cấp '+h.lv;
+  return html`<div class="app"><div class="top"><button class="iconbtn" aria-label="Về trang chủ" onClick=${()=>go(store.cur!=null?'home':'who')}>🏠</button><h2>Tiến độ của bé</h2></div>
+    ${ps.length>1?html`<div class="tabs">${ps.map((p,k)=>html`<button key=${p.id} class=${'chip'+(k===i?' on':'')} style=${{opacity:k===i?1:.7,minHeight:50}} onClick=${()=>setSel(k)}>${p.avatar} ${p.name}</button>`)}</div>`:null}
+    <div class="kpi"><div><b>⭐ ${totalStars(save)}</b><span>Tổng số sao</span></div><div><b>${masteredCount(save)}/${TOTAL_WORDS}</b><span>Từ đã thuộc</span></div>
+      <div><b>${acc===null?'–':acc+'%'}</b><span>Tỉ lệ trả lời đúng</span></div><div><b>${save.sessions}</b><span>Số bài đã học</span></div>
+      <div><b>${Math.round(save.minutes)} phút</b><span>Tổng thời gian</span></div><div><b>${streakDays(save)} ngày</b><span>Học liên tiếp</span></div></div>
+    <div class="card"><div class="hl">💡 Gợi ý cho ${save.name}</div><div>${tip}</div></div>
+    <div class="card"><div class="hl" style=${{marginBottom:6}}>Tiến độ theo chủ đề</div>
+      ${TOPICS.map(t=>{const ws=t.list.filter(w=>isMastered(save.words[w.id])).length;return html`<div key=${t.id} style=${{marginBottom:8}}><div class="row" style=${{justifyContent:'space-between'}}><span>${t.icon} ${t.vi}</span><span class="small">Sao ${topicStars(save,t.id)}/12 · Thuộc ${ws}/${t.list.length}</span></div><div class="bar"><i style=${{width:(100*topicStars(save,t.id)/12)+'%',background:t.color}}></i></div></div>`;})}</div>
+    <div class="card"><div class="hl">Từ bé chưa nhớ (${weak.length})</div>
+      ${weak.length?html`<div>${weak.map(w=>html`<span class="tag" key=${w.id}>${w.emoji} ${w.en} · ${w.vi}</span>`)}</div>`:html`<div class="small">Chưa có từ nào cần ôn.</div>`}</div>
+    <div class="card"><div class="hl">Các bài gần đây</div>
+      ${save.hist.length?html`<div class="scroll"><table><thead><tr><th>Ngày</th><th>Bài</th><th>Đúng lần đầu</th><th>Sao</th></tr></thead><tbody>${[...save.hist].reverse().slice(0,8).map((h,k)=>html`<tr key=${k}><td>${fmt(h.ts)}</td><td>${label(h)}</td><td>${h.c}/${h.n}</td><td>${'⭐'.repeat(h.stars)}</td></tr>`)}</tbody></table></div>`:html`<div class="small">Chưa có dữ liệu.</div>`}</div>
+    ${ps.some(p=>p.micMode==='manual')?html`<div class="small">Lưu ý: thiết bị này chưa cho dùng micro nên phần luyện nói do bé tự bấm xác nhận. Phụ huynh nên nghe bé nói và sửa nhẹ nhàng nếu cần.</div>`:null}
+    <div class="card"><div class="hl">Cài đặt</div>
+      <label for="pname" class="small">Tên của bé</label><input class="txt" id="pname" value=${nm} maxlength="14" onInput=${e=>setNm(e.target.value)} onBlur=${()=>{if(nm.trim())ops.rename(i,nm.trim());}}/>
+      <div style=${{height:10}}></div>
+      <button class="btn white" onClick=${ops.sound}>${store.sound?'🔊 Âm thanh: Bật':'🔇 Âm thanh: Tắt'}</button>
+      <div style=${{height:10}}></div>
+      ${confirm==='reset'?html`<div class="small">Xóa toàn bộ tiến độ học của ${save.name}? Không thể khôi phục.</div><div class="row"><button class="btn berry" onClick=${()=>{ops.reset(i);setConfirm(null);}}>Xóa tiến độ</button><button class="btn white" onClick=${()=>setConfirm(null)}>Hủy</button></div>`
+       :confirm==='del'?html`<div class="small">Xóa hẳn hồ sơ của ${save.name}? Không thể khôi phục.</div><div class="row"><button class="btn berry" onClick=${()=>{ops.del(i);}}>Xóa hồ sơ</button><button class="btn white" onClick=${()=>setConfirm(null)}>Hủy</button></div>`
+       :html`<div class="row"><button class="btn white" style=${{minHeight:52,fontSize:17}} onClick=${()=>setConfirm('reset')}>Xóa tiến độ</button><button class="btn white" style=${{minHeight:52,fontSize:17}} onClick=${()=>setConfirm('del')}>Xóa hồ sơ bé</button></div>`}
+      <div class="small" style=${{marginTop:8}}>Tiến độ được lưu trên trình duyệt của thiết bị này.</div></div>
+  </div>`;
+}
+
+/* ============ UNG DUNG ============ */
+const baseSession=(s,mins)=>({...s,sessions:s.sessions+1,minutes:+(s.minutes+mins).toFixed(2),days:s.days.includes(today())?s.days:[...s.days,today()].slice(-120)});
+const withBadges=(s,x)=>{const nb=computeBadges(x).filter(id=>!s.badges.includes(id));return {...x,badges:[...s.badges,...nb]};};
+const wordUpdate=(w,ok,type)=>s=>{const o=wstat(s,w.id);return {...s,words:{...s.words,[w.id]:{...o,seen:Math.max(1,o.seen),c:o.c+(ok?1:0),w:o.w+(ok?0:1),st:ok?o.st+1:0}},recent:[...s.recent,ok?1:0].slice(-20),spoke:s.spoke+(type==='speak'?1:0)};};
+
+function App(){
+  const [store,setStoreState]=useState(load);const storeRef=useRef(store);
+  const [view,setView]=useState(()=>({s:store.cur==null?'who':'home'}));
+  const [toastMsg,setToastMsg]=useState(null);const [result,setResult]=useState(null);
+  const commitStore=useCallback(fn=>{const n=fn(storeRef.current);storeRef.current=n;setStoreState(n);persist(n);return n;},[]);
+  const commitAt=(i,fn)=>{const n=commitStore(st=>{const p=st.profiles.slice();p[i]=fn(p[i]);return {...st,profiles:p};});return n.profiles[i];};
+  const commit=fn=>{const i=storeRef.current.cur;return i==null?null:commitAt(i,fn);};
+  const curP=()=>{const st=storeRef.current;return st.cur!=null?st.profiles[st.cur]:defSave();};
+  SOUND=store.sound;
+  const save=store.cur!=null?store.profiles[store.cur]:defSave();
+  const toast=m=>{setToastMsg(m);setTimeout(()=>setToastMsg(null),2600);};
+  const go=(s,p)=>{try{speechSynthesis.cancel();}catch(e){}window.scrollTo(0,0);
+    if(s==='game'){const t=TOPICS.find(x=>x.id===p.tid);setView({s,...p,qs:buildLevel(t,p.level,curP()),mode:'level',key:Date.now()});}
+    else if(s==='review'){setView({s:'game',mode:'review',qs:buildReview(curP()),key:Date.now()});}
+    else setView({s,...(p||{})});};
+  const pick=i=>{commitStore(st=>({...st,cur:i}));go('home');};
+  const addKid=nm=>{commitStore(st=>({...st,profiles:[...st.profiles,{...defSave(),name:nm,avatar:AVATARS[st.profiles.length%AVATARS.length],id:Date.now()}],cur:st.profiles.length}));go('home');};
+  const onSeen=w=>commit(s=>{const o=wstat(s,w.id);if(o.seen>0)return s;return {...s,words:{...s.words,[w.id]:{...o,seen:1}}};});
+  const onAnswer=(w,ok,type,q)=>{const upd=wordUpdate(w,ok,type);if(view.mode==='duo'&&q&&q.p!=null)commitAt(view.pids[q.p],upd);else commit(upd);};
+  const noteMic=m=>commit(s=>(s.micMode==='manual'||s.micMode===m)?s:{...s,micMode:m});
+  const startDuo=(pids,tid)=>{const t=TOPICS.find(x=>x.id===tid);const ps=pids.map(i=>storeRef.current.profiles[i]);
+    const ws=ps.map(p=>shuffle(t.list.map(w=>({w,s:(isWeak(p.words[w.id])?3:0)+(p.words[w.id]?0:1)+Math.random()*2})).sort((a,b)=>b.s-a.s).slice(0,4).map(x=>x.w)));
+    const lvs=ps.map(p=>[4,3,2,1].find(l=>levelUnlocked(p,tid,l)));
+    const qs=[];for(let i=0;i<8;i++){const k=i%2;const q=makeQ(PATTERN[lvs[k]][i],ws[k][i>>1],ps[k],lvs[k]);q.p=k;qs.push(q);}
+    try{speechSynthesis.cancel();}catch(e){}window.scrollTo(0,0);setView({s:'game',mode:'duo',pids,tid,qs,key:Date.now()});};
+  const finish=(res,mins)=>{
+    const n=res.length,c=res.filter(Boolean).length,acc=n?c/n:0;
+    if(view.mode==='duo'){
+      const cs=[0,0],ns=[0,0];res.forEach((r,i)=>{const k=view.qs[i].p;ns[k]++;if(r)cs[k]++;});
+      const bonus=acc>=.7?2:1;
+      const kids=view.pids.map((pi,k)=>{const prev=storeRef.current.profiles[pi];
+        const next=commitAt(pi,s=>{let x=baseSession(s,mins);x.bonus=(s.bonus||0)+bonus;x.duo=(s.duo||0)+1;
+          x.hist=[...s.hist,{ts:Date.now(),t:'duo',tp:view.tid,lv:0,stars:bonus,c:cs[k],n:ns[k]}].slice(-30);return withBadges(s,x);});
+        const g=giftCount(next);return {name:next.name,avatar:next.avatar,c:cs[k],n:ns[k],newBadges:next.badges.filter(id=>!prev.badges.includes(id)),newSticker:g>giftCount(prev)?STICKERS[g-1]:null};});
+      setResult({duo:true,bonus,kids});setView({s:'result'});return;
+    }
+    const stars=acc>=.9?3:acc>=.7?2:1;const prev=curP();
+    const next=commit(s=>{let x=baseSession(s,mins);
+      if(view.mode==='level'){const k=view.tid+'-'+view.level;x.stars={...s.stars,[k]:Math.max(s.stars[k]||0,stars)};}
+      else{x.bonus=(s.bonus||0)+(acc>=.7?2:1);x.reviews=(s.reviews||0)+1;}
+      x.hist=[...s.hist,{ts:Date.now(),t:view.mode==='level'?view.tid:'review',lv:view.level||0,stars,c,n}].slice(-30);
+      return withBadges(s,x);});
+    const g=giftCount(next);
+    setResult({stars,c,n,newBadges:next.badges.filter(id=>!prev.badges.includes(id)),newSticker:g>giftCount(prev)?STICKERS[g-1]:null,mode:view.mode,tid:view.tid,level:view.level});setView({s:'result'});
+  };
+  const ops={
+    rename:(i,nm)=>commitAt(i,s=>({...s,name:nm})),
+    sound:()=>commitStore(st=>({...st,sound:!st.sound})),
+    reset:i=>commitAt(i,s=>({...defSave(),name:s.name,avatar:s.avatar,id:s.id})),
+    del:i=>{const n=commitStore(st=>{const p=st.profiles.filter((_,k)=>k!==i);return {...st,profiles:p,cur:p.length===1?0:null};});setView({s:n.profiles.length?'parent':'who'});}
+  };
+  const v=view;let body;
+  const needKid=store.cur==null&&!['who','gate','parent'].includes(v.s);
+  if(needKid||v.s==='who')body=html`<${Who} store=${store} go=${go} pick=${pick} add=${addKid}/>`;
+  else if(v.s==='home')body=html`<${Home} save=${save} go=${go}/>`;
+  else if(v.s==='map')body=html`<${MapScreen} save=${save} go=${go} toast=${toast}/>`;
+  else if(v.s==='topic')body=html`<${TopicScreen} tid=${v.tid} save=${save} go=${go} toast=${toast}/>`;
+  else if(v.s==='learn'){const t=TOPICS.find(x=>x.id===v.tid);body=html`<${Learn} key=${v.tid} topic=${t} onSeen=${onSeen} onExit=${()=>go('topic',{tid:v.tid})} onDone=${()=>v.then?go('game',{tid:v.tid,level:v.then.level}):go('topic',{tid:v.tid})}/>`;}
+  else if(v.s==='duo')body=html`<${Duo} store=${store} go=${go} start=${startDuo} toast=${toast}/>`;
+  else if(v.s==='game')body=html`<${Game} key=${v.key} qs=${v.qs} players=${v.mode==='duo'?v.pids.map(i=>store.profiles[i]):null} onAnswer=${onAnswer} noteMic=${noteMic} onFinish=${finish} onExit=${()=>v.mode==='level'?go('topic',{tid:v.tid}):go(v.mode==='duo'?'duo':'home')}/>`;
+  else if(v.s==='result'&&result)body=result.duo?html`<${DuoResult} info=${result} go=${go}/>`:html`<${Result} info=${result} go=${go} save=${save}/>`;
+  else if(v.s==='rewards')body=html`<${Rewards} save=${save} go=${go}/>`;
+  else if(v.s==='gate')body=html`<${Gate} go=${go} onOk=${()=>setView({s:'parent'})}/>`;
+  else if(v.s==='parent')body=html`<${Parent} store=${store} go=${go} ops=${ops}/>`;
+  else body=html`<${Home} save=${save} go=${go}/>`;
+  return html`<div>${body}${toastMsg?html`<div class="toast" role="status">${toastMsg}</div>`:null}</div>`;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+</script>
+</body>
+</html>
