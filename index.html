@@ -107,7 +107,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--grape);outline-
 .kpi div{background:#fff;border-radius:20px;padding:10px 12px;box-shadow:0 5px 0 rgba(45,42,74,.1)}
 .kpi b{display:block;font-size:30px;line-height:1.05;font-variant-numeric:tabular-nums}.kpi span{font-size:14px;opacity:.75}
 .row{display:flex;gap:10px;align-items:center}
-input.txt{font-family:inherit;font-size:24px;font-weight:700;border:4px solid #B6C6E8;border-radius:20px;padding:10px 14px;width:100%;color:var(--ink);background:#fff}
+select.txt,input.txt{font-family:inherit;font-size:24px;font-weight:700;border:4px solid #B6C6E8;border-radius:20px;padding:10px 14px;width:100%;color:var(--ink);background:#fff}
 table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
 td,th{padding:5px 4px;text-align:left;border-bottom:1px solid #E3EBFA}
 .scroll{overflow-x:auto}
@@ -171,16 +171,16 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const STORE='lew_v2',OLD='lew_v1';
 const AVATARS=['🐣','🐻','🐰','🐸'];
 const defSave=()=>({name:'',avatar:'🐣',stars:{},bonus:0,words:{},recent:[],badges:[],days:[],minutes:0,sessions:0,reviews:0,spoke:0,duo:0,micMode:'',hist:[]});
-const defStore=()=>({v:2,profiles:[],cur:null,sound:true});
+const defStore=()=>({v:2,profiles:[],cur:null,sound:true,voice:'',rate:1,pitch:1.15});
 function load(){
   let st=defStore();
   try{const raw=localStorage.getItem(STORE);
-    if(raw){const o=JSON.parse(raw);st={...st,sound:o.sound!==false,profiles:(o.profiles||[]).map((p,i)=>Object.assign(defSave(),p,{id:p.id||(Date.now()+i)}))};}
+    if(raw){const o=JSON.parse(raw);st={...st,sound:o.sound!==false,voice:o.voice||'',rate:o.rate||1,pitch:o.pitch||1.15,profiles:(o.profiles||[]).map((p,i)=>Object.assign(defSave(),p,{id:p.id||(Date.now()+i)}))};}
     else{const old=localStorage.getItem(OLD);if(old){const o=JSON.parse(old);const p=Object.assign(defSave(),o,{id:Date.now()});if(!p.name)p.name='Bé';st.profiles=[p];st.sound=o.sound!==false;}}
   }catch(e){}
   st.cur=st.profiles.length===1?0:null;return st;
 }
-function persist(s){try{localStorage.setItem(STORE,JSON.stringify({v:2,profiles:s.profiles,sound:s.sound}));}catch(e){}}
+function persist(s){try{localStorage.setItem(STORE,JSON.stringify({v:2,profiles:s.profiles,sound:s.sound,voice:s.voice,rate:s.rate,pitch:s.pitch}));}catch(e){}}
 
 /* ---- Thong ke ---- */
 const wstat=(s,id)=>s.words[id]||{seen:0,c:0,w:0,st:0};
@@ -213,7 +213,7 @@ const computeBadges=s=>BADGES.filter(b=>b.f(s)).map(b=>b.id);
 const giftCount=s=>Math.min(STICKERS.length,Math.floor(totalStars(s)/STARS_PER_GIFT));
 
 /* ---- Am thanh: hieu ung (WebAudio) + phat am My (speechSynthesis) ---- */
-let AC=null,SOUND=true,VOICE=null;
+let AC=null,SOUND=true,VOICE=null,VOICE_NAME='',RATE_MULT=1,PITCH=1.15;
 function ac(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC;}catch(e){return null;}}
 function tone(f,t0,d,type,v){const c=ac();if(!c||!SOUND)return;const o=c.createOscillator(),g=c.createGain();o.type=type||'triangle';o.frequency.value=f;const t=c.currentTime+t0;g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v||.15,t+.02);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05);}
 const sfx={
@@ -223,9 +223,13 @@ const sfx={
  win:()=>[523,659,784,659,784,1047,1319].forEach((f,i)=>tone(f,i*.12,.3)),
  star:()=>{tone(988,0,.12,'square',.07);tone(1319,.1,.3,'square',.07);}
 };
-function pickVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]US/i.test(v.lang));VOICE=vs.find(v=>/google|samantha|aria|jenny|zira|female/i.test(v.name))||vs[0]||null;}catch(e){}}
+function listVoices(){try{return speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)).sort((a,b)=>(/^en[-_]US/i.test(b.lang)?1:0)-(/^en[-_]US/i.test(a.lang)?1:0));}catch(e){return [];}}
+const vkey=v=>v.name+'|'+v.lang;
+function pickVoice(){try{const all=listVoices();let v=VOICE_NAME?all.find(x=>vkey(x)===VOICE_NAME):null;
+  if(!v){const us=all.filter(x=>/^en[-_]US/i.test(x.lang));v=us.find(x=>/google|samantha|aria|jenny|zira|female/i.test(x.name))||us[0]||null;}
+  VOICE=v;}catch(e){}}
 try{speechSynthesis.onvoiceschanged=pickVoice;pickVoice();}catch(e){}
-function say(text,o){o=o||{};if(!SOUND)return;try{if(!o.queue)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';if(VOICE)u.voice=VOICE;u.rate=o.rate||.8;u.pitch=1.15;
+function say(text,o){o=o||{};if(!SOUND)return;try{if(!o.queue)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=VOICE?VOICE.lang:'en-US';if(VOICE)u.voice=VOICE;u.rate=(o.rate||.8)*RATE_MULT;u.pitch=PITCH;
   if(o.queue)speechSynthesis.speak(u);else setTimeout(()=>{try{speechSynthesis.speak(u);}catch(e){}},60);}catch(e){}}
 const canTTS=(()=>{try{return 'speechSynthesis' in window;}catch(e){return false;}})();
 
@@ -545,6 +549,25 @@ function Gate({go,onOk}){
     ${err?html`<div class="small" style=${{color:'#C0264B'}}>Chưa đúng, thử lại nhé.</div>`:null}
     <button class="btn grape" disabled=${!v} onClick=${check}>Vào</button></div></div>`;
 }
+function VoiceCard({store,ops}){
+  const [vs,setVs]=useState(listVoices);
+  useEffect(()=>{const f=()=>setVs(listVoices());try{speechSynthesis.addEventListener('voiceschanged',f);}catch(e){}f();return()=>{try{speechSynthesis.removeEventListener('voiceschanged',f);}catch(e){}};},[]);
+  const test=()=>setTimeout(()=>say('Hello! I am Tomi. Let us learn English!'),250);
+  const R=[['Chậm',.75],['Vừa',1],['Nhanh',1.25]],P=[['Tự nhiên',1],['Tomi vui',1.15],['Giọng cao',1.35]];
+  return html`<div class="card"><div class="hl">🔊 Giọng đọc tiếng Anh</div>
+    ${vs.length?html`<label class="small" for="voicesel">Chọn giọng (máy này có ${vs.length} giọng tiếng Anh)</label>
+      <select class="txt" id="voicesel" value=${store.voice||''} onChange=${e=>{ops.voice(e.target.value);test();}}>
+        <option value="">Tự động (giọng Mỹ, khuyên dùng)</option>
+        ${vs.map(v=>html`<option key=${vkey(v)} value=${vkey(v)}>${v.lang} · ${v.name}</option>`)}</select>`
+      :html`<div class="small">Máy chưa báo có giọng tiếng Anh. Vào Cài đặt của điện thoại, tìm "Chuyển văn bản thành giọng nói", cài thêm giọng English (US) rồi mở lại app.</div>`}
+    <div class="small" style=${{marginTop:8}}>Tốc độ</div>
+    <div class="row">${R.map(([n,v])=>html`<button key=${n} class=${'chip'+((store.rate||1)===v?' on':'')} style=${{flex:1,justifyContent:'center',fontSize:17}} onClick=${()=>{ops.rate(v);test();}}>${n}</button>`)}</div>
+    <div class="small" style=${{marginTop:8}}>Độ cao của giọng</div>
+    <div class="row">${P.map(([n,v])=>html`<button key=${n} class=${'chip'+((store.pitch||1.15)===v?' on':'')} style=${{flex:1,justifyContent:'center',fontSize:17}} onClick=${()=>{ops.pitch(v);test();}}>${n}</button>`)}</div>
+    <div style=${{height:10}}></div><button class="btn sun" style=${{minHeight:56,fontSize:20}} onClick=${()=>{sfx.tap();say('Hello! I am Tomi. Let us learn English!');}}>▶ Nghe thử</button>
+    <div class="small" style=${{marginTop:6}}>Các giọng lấy từ điện thoại nên mỗi máy một khác. Muốn thêm giọng mới, cài trong phần Chuyển văn bản thành giọng nói của Android.</div></div>
+    `;
+}
 function Parent({store,go,ops}){
   const ps=store.profiles;const [sel,setSel]=useState(store.cur!=null?store.cur:0);const [confirm,setConfirm]=useState(null);
   const i=Math.min(sel,Math.max(0,ps.length-1));const save=ps[i];
@@ -569,6 +592,7 @@ function Parent({store,go,ops}){
     <div class="card"><div class="hl">Các bài gần đây</div>
       ${save.hist.length?html`<div class="scroll"><table><thead><tr><th>Ngày</th><th>Bài</th><th>Đúng lần đầu</th><th>Sao</th></tr></thead><tbody>${[...save.hist].reverse().slice(0,8).map((h,k)=>html`<tr key=${k}><td>${fmt(h.ts)}</td><td>${label(h)}</td><td>${h.c}/${h.n}</td><td>${'⭐'.repeat(h.stars)}</td></tr>`)}</tbody></table></div>`:html`<div class="small">Chưa có dữ liệu.</div>`}</div>
     ${ps.some(p=>p.micMode==='manual')?html`<div class="small">Lưu ý: thiết bị này chưa cho dùng micro nên phần luyện nói do bé tự bấm xác nhận. Phụ huynh nên nghe bé nói và sửa nhẹ nhàng nếu cần.</div>`:null}
+    <${VoiceCard} store=${store} ops=${ops}/>
     <div class="card"><div class="hl">Cài đặt</div>
       <label for="pname" class="small">Tên của bé</label><input class="txt" id="pname" value=${nm} maxlength="14" onInput=${e=>setNm(e.target.value)} onBlur=${()=>{if(nm.trim())ops.rename(i,nm.trim());}}/>
       <div style=${{height:10}}></div>
@@ -594,7 +618,7 @@ function App(){
   const commitAt=(i,fn)=>{const n=commitStore(st=>{const p=st.profiles.slice();p[i]=fn(p[i]);return {...st,profiles:p};});return n.profiles[i];};
   const commit=fn=>{const i=storeRef.current.cur;return i==null?null:commitAt(i,fn);};
   const curP=()=>{const st=storeRef.current;return st.cur!=null?st.profiles[st.cur]:defSave();};
-  SOUND=store.sound;
+  SOUND=store.sound;VOICE_NAME=store.voice||'';RATE_MULT=store.rate||1;PITCH=store.pitch||1.15;pickVoice();
   const save=store.cur!=null?store.profiles[store.cur]:defSave();
   const toast=m=>{setToastMsg(m);setTimeout(()=>setToastMsg(null),2600);};
   const go=(s,p)=>{try{speechSynthesis.cancel();}catch(e){}window.scrollTo(0,0);
@@ -634,6 +658,9 @@ function App(){
   const ops={
     rename:(i,nm)=>commitAt(i,s=>({...s,name:nm})),
     sound:()=>commitStore(st=>({...st,sound:!st.sound})),
+    voice:v=>commitStore(st=>({...st,voice:v})),
+    rate:v=>commitStore(st=>({...st,rate:v})),
+    pitch:v=>commitStore(st=>({...st,pitch:v})),
     reset:i=>commitAt(i,s=>({...defSave(),name:s.name,avatar:s.avatar,id:s.id})),
     del:i=>{const n=commitStore(st=>{const p=st.profiles.filter((_,k)=>k!==i);return {...st,profiles:p,cur:p.length===1?0:null};});setView({s:n.profiles.length?'parent':'who'});}
   };
