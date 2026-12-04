@@ -1,7 +1,7 @@
 /* Service worker: luu san tep de chay khong can mang.
-   Tep da luu duoc mo ngay, dong thoi tai ban moi nhat ngam; lan mo ke tiep se dung ban moi.
+   Trang chinh (index.html) luon lay ban moi nhat tu mang truoc; mat mang moi dung ban da luu.
    Chi can doi VERSION khi them/bo tep trong danh sach FILES. */
-const VERSION='lew-v2';
+const VERSION='lew-v3';
 const FILES=[
  "./fonts/baloo-2-latin-500-normal.woff2",
  "./fonts/baloo-2-latin-700-normal.woff2",
@@ -22,12 +22,23 @@ const FILES=[
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{
-  if(e.request.method!=='GET')return;
+  const req=e.request;
+  if(req.method!=='GET')return;
+  const url=new URL(req.url);
+  const isPage=req.mode==='navigate'||url.pathname.endsWith('/index.html')||url.pathname.endsWith('/');
   e.respondWith((async()=>{
     const c=await caches.open(VERSION);
-    const hit=await c.match(e.request,{ignoreSearch:true});
-    const net=fetch(e.request).then(r=>{if(r&&r.ok&&new URL(e.request.url).origin===location.origin)c.put(e.request,r.clone());return r;}).catch(()=>null);
-    if(hit){e.waitUntil(net);return hit;}
-    return (await net)||(e.request.mode==='navigate'?await c.match('./index.html'):Response.error());
+    if(isPage){
+      try{
+        const r=await fetch(req,{cache:'reload'});
+        if(r&&r.ok){c.put('./index.html',r.clone());}
+        return r;
+      }catch(err){
+        return (await c.match('./index.html'))||Response.error();
+      }
+    }
+    const hit=await c.match(req,{ignoreSearch:true});
+    if(hit)return hit;
+    try{const r=await fetch(req);if(r&&r.ok&&url.origin===location.origin)c.put(req,r.clone());return r;}catch(err){return Response.error();}
   })());
 });
