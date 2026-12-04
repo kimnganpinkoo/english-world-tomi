@@ -147,6 +147,8 @@ button.chip{min-height:56px;font-size:22px}
 .spot.has{border:none;background:none;animation:pop .4s;color:#000}
 .sheetitem{background:#fff;border-radius:20px;padding:8px 2px;font-size:44px;line-height:1.1;box-shadow:0 4px 0 rgba(45,42,74,.12);display:flex;flex-direction:column;align-items:center}
 .sheetitem small{font-size:13px;font-weight:700}
+.btn.pulse{animation:pulse .7s infinite;outline:5px solid var(--sun)}
+.numbadge{position:absolute;top:8px;left:10px;background:var(--leaf);color:#fff;border-radius:50%;width:34px;height:34px;font-size:22px;font-weight:800;display:flex;align-items:center;justify-content:center}
 @media (prefers-reduced-motion:reduce){.bln{animation:none!important;bottom:30%}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 @media (max-width:360px){.tile .em{font-size:60px}.letter{width:54px;height:64px;font-size:34px}.slot{width:46px;height:58px;font-size:32px}}
@@ -184,6 +186,13 @@ const LEVELS=[
  {n:3,name:'Ghép chữ',desc:'Ghép các chữ cái thành từ',icon:'🔤'},
  {n:4,name:'Trò chuyện',desc:'Trả lời Tomi như bạn thật',icon:'💬'}
 ];
+const LEVELS_NOREAD=[
+ {n:1,name:'Nghe & chạm',desc:'Nghe từ, chạm vào hình đúng',icon:'👂'},
+ {n:2,name:'Đúng hay sai',desc:'Tomi nói, bé chọn 👍 hoặc 👎 và nói theo',icon:'👍'},
+ {n:3,name:'Nghe & nhớ',desc:'Nhớ thứ tự Tomi nói rồi chạm các hình',icon:'🧠'},
+ {n:4,name:'Trò chuyện',desc:'Nghe cả câu, chạm hình và nói theo',icon:'💬'}
+];
+const levelsFor=s=>s.reading?LEVELS:LEVELS_NOREAD;
 const STICKERS=['🦄','🚀','🐉','🎈','🎨','🧁','🌈','🏆','🎁','🪁','🦋','🐳','🍭','🎠','🚒','🛸','🐼','🦕','🎪','🍩','🧸','🎹','🏰','🌟'];
 const STARS_PER_GIFT=4;
 const PRAISE=[['Great job!','Giỏi lắm!'],['Awesome!','Tuyệt vời!'],['Well done!','Làm tốt lắm!'],['Super!','Siêu quá!'],['Wow!','Ôi hay quá!']];
@@ -198,7 +207,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 /* ---- Luu tru (nhieu ho so) ---- */
 const STORE='lew_v2',OLD='lew_v1';
 const AVATARS=['🐣','🐻','🐰','🐸'];
-const defSave=()=>({name:'',avatar:'🐣',stars:{},bonus:0,words:{},recent:[],badges:[],days:[],minutes:0,sessions:0,reviews:0,spoke:0,duo:0,decor:[],room:Array(8).fill(null),balloon:0,micMode:'',hist:[]});
+const defSave=()=>({name:'',avatar:'🐣',stars:{},bonus:0,words:{},recent:[],badges:[],days:[],minutes:0,sessions:0,reviews:0,spoke:0,duo:0,reading:false,decor:[],room:Array(8).fill(null),balloon:0,micMode:'',hist:[]});
 const defStore=()=>({v:2,profiles:[],cur:null,sound:true,voice:'',rate:1,pitch:1.15});
 function load(){
   let st=defStore();
@@ -284,7 +293,7 @@ function pickVoice(){try{const all=listVoices();let v=VOICE_NAME?all.find(x=>vke
   VOICE=v;}catch(e){}}
 try{speechSynthesis.onvoiceschanged=pickVoice;pickVoice();}catch(e){}
 function say(text,o){o=o||{};if(!SOUND)return;try{if(!o.queue)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=VOICE?VOICE.lang:'en-US';if(VOICE)u.voice=VOICE;u.rate=(o.rate||.8)*RATE_MULT;u.pitch=PITCH;
-  if(o.queue)speechSynthesis.speak(u);else setTimeout(()=>{try{speechSynthesis.speak(u);}catch(e){}},60);}catch(e){}}
+  setTimeout(()=>{try{speechSynthesis.speak(u);}catch(e){}},60);}catch(e){}}
 const canTTS=(()=>{try{return 'speechSynthesis' in window;}catch(e){return false;}})();
 
 /* ============ TOMI (nhan vat SVG) ============ */
@@ -335,28 +344,33 @@ function seqWords(list,N,save){
 function distract(word,n){const t=TOPICS.find(x=>x.id===word.tid);const others=shuffle(t.list.filter(w=>w.id!==word.id)).slice(0,Math.max(1,n-1));return shuffle([word,...others]);}
 function makeQ(type,word,save,level){
   const cc=choiceCount(save,level);const t=TOPICS.find(x=>x.id===word.tid);
+  const fmt=w=>t.a.replace('{art}',art(w.en)).replace('{w}',w.en);
   if(type==='pick')return {type,word,choices:distract(word,cc)};
   if(type==='seeword')return {type,word,choices:distract(word,Math.max(3,cc))};
   if(type==='spell')return {type,word,extra:cc>=4?2:cc>=3?1:0};
-  if(type==='talk'){
-    const fmt=w=>t.a.replace('{art}',art(w.en)).replace('{w}',w.en);
-    return {type,word,choices:distract(word,3).map(w=>({en:w.en,s:fmt(w)})),question:t.q,qvi:t.qvi};
-  }
+  if(type==='yesno')return {type,word,claim:Math.random()<.5?word:rnd(t.list.filter(w=>w.id!==word.id))};
+  if(type==='order'){const n=cc>=4?3:2;const others=shuffle(t.list.filter(w=>w.id!==word.id));const seq=shuffle([word,...others.slice(0,n-1)]);
+    return {type,word,seq,choices:shuffle([...seq,...others.slice(n-1,n-1+(4-n))])};}
+  if(type==='talk')return {type,word,choices:distract(word,Math.max(3,cc)),question:t.q,qvi:t.qvi,sentence:fmt(word)};
+  if(type==='talkT')return {type,word,choices:distract(word,3).map(w=>({en:w.en,s:fmt(w)})),question:t.q,qvi:t.qvi};
+  if(type==='speakS')return {type,word,phrase:fmt(word),question:t.q,qvi:t.qvi};
   return {type:'speak',word};
 }
 const PATTERN={1:['pick','pick','pick','pick','pick','pick','pick','pick'],
  2:['pick','seeword','speak','pick','seeword','pick','speak','seeword'],
  3:['spell','pick','spell','seeword','spell','speak','spell','spell'],
- 4:['talk','talk','spell','talk','seeword','talk','speak','talk']};
+ 4:['talk','talk','spell','talk','seeword','talk','speakS','talk']};
+/* Be chua biet chu (mac dinh): bo bai chon tu, ghep chu cai, cau co chu; thay bang bai chi can nghe va nhin hinh */
+const mapT=(t,rd)=>rd?(t==='talk'?'talkT':t):(t==='seeword'?'yesno':t==='spell'?'order':t);
 function buildLevel(topic,level,save){
   const words=seqWords(topic.list,8,save);
-  return words.map((w,i)=>makeQ(PATTERN[level][i],w,save,level));
+  return words.map((w,i)=>makeQ(mapT(PATTERN[level][i],save.reading),w,save,level));
 }
 function buildReview(save){
   let ws=weakList(save).slice(0,6);
   if(ws.length<5){const extra=Object.keys(save.words).filter(id=>WORDMAP[id]&&!ws.includes(WORDMAP[id])&&save.words[id].seen>0).sort((a,b)=>save.words[a].st-save.words[b].st).slice(0,5-ws.length).map(id=>WORDMAP[id]);ws=ws.concat(extra);}
   ws=shuffle(ws);const types=['pick','seeword','pick','seeword','pick','seeword'];
-  const qs=ws.map((w,i)=>makeQ(types[i%types.length],w,save,2));
+  const qs=ws.map((w,i)=>makeQ(mapT(types[i%types.length],save.reading),w,save,2));
   if(ws.length)qs.push(makeQ('speak',ws[0],save,2));
   return qs;
 }
@@ -407,7 +421,7 @@ function Spell({q,onDone,react}){
 function Speak({q,onDone,react,noteMic}){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   const [mode,setMode]=useState(SR?'auto':'manual');const [state,setState]=useState('idle');const [heard,setHeard]=useState('');const [ok,setOk]=useState(false);const tries=useRef(0);const rec=useRef(null);
-  useEffect(()=>{const t=setTimeout(()=>say(q.word.en,{rate:.7}),400);return()=>{clearTimeout(t);try{rec.current&&rec.current.abort();}catch(e){}};},[]);
+  useEffect(()=>{const t=setTimeout(()=>{if(q.phrase){say(q.question);say(q.phrase,{queue:true});}else say(q.word.en,{rate:.7});},400);return()=>{clearTimeout(t);try{rec.current&&rec.current.abort();}catch(e){}};},[]);
   const finish=(first)=>{setOk(true);sfx.ok();react('ok');onDone(first);};
   const manualDone=()=>{if(ok)return;finish(true);};
   const listen=()=>{
@@ -424,8 +438,8 @@ function Speak({q,onDone,react,noteMic}){
     catch(e){setMode('manual');noteMic('manual');}
   };
   return html`<div style=${{display:'flex',flexDirection:'column',gap:'14px',alignItems:'center'}}>
-    <div class="stage" style=${{width:'100%'}}><div class="big">${q.word.emoji}</div><div class="word">${q.word.en}</div><div class="small">${q.word.vi}</div></div>
-    <button class="btn sun" onClick=${()=>say(q.word.en,{rate:.65})}>🔊 Nghe Tomi nói</button>
+    <div class="stage" style=${{width:'100%'}}><div class="big">${q.word.emoji}</div><div class="word" style=${{fontSize:q.phrase?32:46}}>${q.phrase||q.word.en}</div><div class="small">${q.phrase?q.qvi:q.word.vi}</div></div>
+    <button class="btn sun" onClick=${()=>say(q.phrase||q.word.en,{rate:.65})}>🔊 Nghe Tomi nói</button>
     ${mode==='auto'
       ?html`<button class=${'btn '+(state==='listening'?'berry':'go')} disabled=${ok} onClick=${listen}>${state==='listening'?'👂 Tomi đang nghe...':'🎤 Con nói đi!'}</button>
         ${heard&&!ok?html`<div class="small">Tomi nghe được: “${heard}”. Thử lại nhé!</div>`:null}
@@ -434,7 +448,7 @@ function Speak({q,onDone,react,noteMic}){
         <div class="small center">Điện thoại chưa cho phép micro nên Tomi tin bé nhé. Bé nói to theo Tomi rồi bấm nút xanh.</div>`}
   </div>`;
 }
-function Talk({q,onDone,react}){
+function TalkT({q,onDone,react}){
   const [bad,setBad]=useState([]);const [ok,setOk]=useState(false);const tries=useRef(0);
   useEffect(()=>{const t=setTimeout(()=>say(q.question),400);return()=>clearTimeout(t);},[]);
   const tap=c=>{if(ok||bad.includes(c.en))return;say(c.s);
@@ -445,8 +459,46 @@ function Talk({q,onDone,react}){
       <div class="row"><button class="speaker" style=${{width:56,height:56,fontSize:26}} aria-label="Nghe lại" onClick=${()=>say(q.question)}>🔊</button><div><div class="hl" style=${{fontSize:24}}>${q.question}</div><div class="small">${q.qvi}</div></div></div></div>
     <div class="grid" style=${{gridTemplateColumns:'1fr'}}>${q.choices.map(c=>html`<button key=${c.en} class=${'sent'+(bad.includes(c.en)?' bad':'')+(ok&&c.en===q.word.en?' good':'')+(!ok&&tries.current>=2&&c.en===q.word.en?' pulse':'')} onClick=${()=>tap(c)}>${c.s}</button>`)}</div></div>`;
 }
-const QTYPES={pick:PickPic,seeword:SeeWord,spell:Spell,speak:Speak,talk:Talk};
-const QHINT={pick:['Listen and tap!','Nghe và chạm nhé!'],seeword:['Which word?','Từ nào đúng?'],spell:['Spell it!','Ghép chữ nào!'],speak:['Say it!','Nói theo Tomi nào!'],talk:['Let us talk!','Mình trò chuyện nhé!']};
+function YesNo({q,onDone,react}){
+  const [res,setRes]=useState(null);const tries=useRef(0);const truth=q.claim.id===q.word.id;
+  useEffect(()=>{const t=setTimeout(()=>say(q.claim.en),450);return()=>clearTimeout(t);},[]);
+  const answer=yes=>{if(res==='ok')return;
+    if(yes===truth){setRes('ok');sfx.ok();say(q.word.en);react('ok');onDone(tries.current===0);}
+    else{tries.current++;setRes('bad');sfx.no();react(tries.current>=2?'hint':'bad');setTimeout(()=>setRes(r=>r==='ok'?r:null),600);}};
+  const hint=tries.current>=2&&res!=='ok';
+  return html`<div data-q="yesno" style=${{display:'flex',flexDirection:'column',gap:'14px',alignItems:'center'}}>
+    <div class="stage" style=${{width:'100%'}}><div class="big">${q.word.emoji}</div>
+      <div class="row"><button class="speaker" style=${{width:56,height:56,fontSize:26}} aria-label="Nghe Tomi nói" onClick=${()=>say(q.claim.en)}>🔊</button><div class="hl">Tomi nói đúng hay sai?</div></div></div>
+    <div class="row" style=${{width:'100%'}}>
+      <button class=${'btn go'+(hint&&truth?' pulse':'')} style=${{minHeight:120,fontSize:48,flexDirection:'column',gap:0}} aria-label="Đúng" disabled=${res==='ok'} onClick=${()=>answer(true)}>👍<span style=${{fontSize:18}}>Đúng</span></button>
+      <button class=${'btn berry'+(hint&&!truth?' pulse':'')} style=${{minHeight:120,fontSize:48,flexDirection:'column',gap:0}} aria-label="Sai" disabled=${res==='ok'} onClick=${()=>answer(false)}>👎<span style=${{fontSize:18}}>Sai</span></button>
+    </div></div>`;
+}
+function Order({q,onDone,react}){
+  const [step,setStep]=useState(0);const [bad,setBad]=useState(null);const wrong=useRef(0);const T=useRef([]);
+  const play=()=>{T.current.forEach(clearTimeout);T.current=q.seq.map((w,k)=>setTimeout(()=>say(w.en),k*1200));};
+  useEffect(()=>{const t=setTimeout(play,450);return()=>{clearTimeout(t);T.current.forEach(clearTimeout);};},[]);
+  const chosen=id=>{const k=q.seq.findIndex(w=>w.id===id);return k>=0&&k<step?k+1:0;};
+  const tap=c=>{if(step>=q.seq.length||bad||chosen(c.id))return;
+    if(c.id===q.seq[step].id){sfx.tap();say(c.en);const ns=step+1;setStep(ns);if(ns===q.seq.length){sfx.ok();react('ok');onDone(wrong.current===0);}}
+    else{wrong.current++;sfx.no();setBad(c.id);react(wrong.current>=2?'hint':'bad');setTimeout(()=>{setBad(null);play();},900);}};
+  return html`<div data-q="order" style=${{display:'flex',flexDirection:'column',gap:'14px',alignItems:'center'}}>
+    <div class="row"><button class="speaker" aria-label="Nghe lại" onClick=${play}>🔊</button><div class="hl">Nghe Tomi, rồi chạm các hình theo thứ tự</div></div>
+    <div class="grid g2" style=${{width:'100%'}}>${q.choices.map(c=>html`<button key=${c.id} class=${'tile'+(chosen(c.id)?' good':'')+(bad===c.id?' bad':'')+(wrong.current>=2&&step<q.seq.length&&c.id===q.seq[step].id?' pulse':'')} aria-label=${c.vi} onClick=${()=>tap(c)}><span class="em">${c.emoji}</span>${chosen(c.id)?html`<span class="numbadge">${chosen(c.id)}</span>`:null}</button>`)}</div></div>`;
+}
+function TalkPic({q,onDone,react}){
+  const [bad,setBad]=useState([]);const [ok,setOk]=useState(false);const tries=useRef(0);
+  const play=()=>{say(q.question);say(q.sentence,{queue:true});};
+  useEffect(()=>{const t=setTimeout(play,450);return()=>clearTimeout(t);},[]);
+  const tap=c=>{if(ok||bad.includes(c.id))return;
+    if(c.id===q.word.id){setOk(true);sfx.ok();say(q.sentence);react('ok');onDone(tries.current===0);}
+    else{tries.current++;setBad([...bad,c.id]);sfx.no();react(tries.current>=2?'hint':'bad');}};
+  return html`<div data-q="talk" style=${{display:'flex',flexDirection:'column',gap:'14px',alignItems:'center'}}>
+    <div class="row"><button class="speaker" aria-label="Nghe lại" onClick=${play}>🔊</button><div><div class="hl">Nghe Tomi nói cả câu, chạm hình đúng</div><div class="small">${q.sentence} · ${q.qvi}</div></div></div>
+    <div class="grid g2" style=${{width:'100%'}}>${q.choices.map(c=>html`<button key=${c.id} aria-label=${c.vi} class=${'tile'+(bad.includes(c.id)?' bad':'')+(ok&&c.id===q.word.id?' good':'')+(!ok&&tries.current>=2&&c.id===q.word.id?' pulse':'')} onClick=${()=>tap(c)}><span class="em">${c.emoji}</span></button>`)}</div></div>`;
+}
+const QTYPES={pick:PickPic,seeword:SeeWord,spell:Spell,speak:Speak,speakS:Speak,yesno:YesNo,order:Order,talk:TalkPic,talkT:TalkT};
+const QHINT={pick:['Listen and tap!','Nghe và chạm nhé!'],seeword:['Which word?','Từ nào đúng?'],spell:['Spell it!','Ghép chữ nào!'],speak:['Say it!','Nói theo Tomi nào!'],talk:['Listen to Tomi!','Nghe Tomi nói cả câu nhé'],talkT:['Let us talk!','Mình trò chuyện nhé!'],yesno:['True or false?','Tomi nói đúng hay sai?'],order:['Listen and tap!','Nghe rồi chạm theo thứ tự'],speakS:['Say it!','Nói cả câu theo Tomi']};
 
 /* ============ MAN HINH CHOI ============ */
 function Game({qs,players,onFinish,onExit,onAnswer,noteMic}){
@@ -626,7 +678,7 @@ function TopicScreen({tid,save,go,toast}){
     <div class="mini">${t.list.map(w=>html`<button key=${w.id} aria-label=${w.en} onClick=${()=>{sfx.tap();say(w.en,{rate:.7});}}>${w.emoji}<small>${w.en}</small></button>`)}</div>
     <div class="small center">Chạm vào hình để nghe từ</div>
     <button class="btn sun" onClick=${()=>go('learn',{tid,then:null})}>📖 Học từ mới cùng Tomi</button>
-    ${LEVELS.map(L=>{const un=levelUnlocked(save,tid,L.n);const st=save.stars[tid+'-'+L.n]||0;
+    ${levelsFor(save).map(L=>{const un=levelUnlocked(save,tid,L.n);const st=save.stars[tid+'-'+L.n]||0;
       return html`<button key=${L.n} class=${'lv'+(un?'':' lock')} onClick=${()=>{if(!un){sfx.no();toast('Được ít nhất 1 sao ở cấp '+(L.n-1)+' để mở cấp này!');return;}
         const seen=t.list.some(w=>save.words[w.id]&&save.words[w.id].seen>0);
         if(L.n===1&&!seen)go('learn',{tid,then:{level:1}});else go('game',{tid,level:L.n});}}>
@@ -725,6 +777,8 @@ function Parent({store,go,ops}){
     <div class="card"><div class="hl">Cài đặt</div>
       <label for="pname" class="small">Tên của bé</label><input class="txt" id="pname" value=${nm} maxlength="14" onInput=${e=>setNm(e.target.value)} onBlur=${()=>{if(nm.trim())ops.rename(i,nm.trim());}}/>
       <div style=${{height:10}}></div>
+      <button class="btn white" onClick=${()=>ops.reading(i)}>${save.reading?'🔤 Bài đọc chữ: Bật':'🔤 Bài đọc chữ: Tắt'}</button>
+      <div class="small" style=${{margin:'4px 0 10px'}}>Mặc định tắt vì bé chưa biết chữ. Bật khi bé đã nhận mặt chữ để có thêm bài chọn từ và ghép chữ cái.</div>
       <button class="btn white" onClick=${ops.sound}>${store.sound?'🔊 Âm thanh: Bật':'🔇 Âm thanh: Tắt'}</button>
       <div style=${{height:10}}></div>
       ${confirm==='reset'?html`<div class="small">Xóa toàn bộ tiến độ học của ${save.name}? Không thể khôi phục.</div><div class="row"><button class="btn berry" onClick=${()=>{ops.reset(i);setConfirm(null);}}>Xóa tiến độ</button><button class="btn white" onClick=${()=>setConfirm(null)}>Hủy</button></div>`
@@ -763,7 +817,7 @@ function App(){
   const startDuo=(pids,tid)=>{const t=TOPICS.find(x=>x.id===tid);const ps=pids.map(i=>storeRef.current.profiles[i]);
     const ws=ps.map(p=>shuffle(t.list.map(w=>({w,s:(isWeak(p.words[w.id])?3:0)+(p.words[w.id]?0:1)+Math.random()*2})).sort((a,b)=>b.s-a.s).slice(0,4).map(x=>x.w)));
     const lvs=ps.map(p=>[4,3,2,1].find(l=>levelUnlocked(p,tid,l)));
-    const qs=[];for(let i=0;i<8;i++){const k=i%2;const q=makeQ(PATTERN[lvs[k]][i],ws[k][i>>1],ps[k],lvs[k]);q.p=k;qs.push(q);}
+    const qs=[];for(let i=0;i<8;i++){const k=i%2;const q=makeQ(mapT(PATTERN[lvs[k]][i],ps[k].reading),ws[k][i>>1],ps[k],lvs[k]);q.p=k;qs.push(q);}
     try{speechSynthesis.cancel();}catch(e){}window.scrollTo(0,0);setView({s:'game',mode:'duo',pids,tid,qs,key:Date.now()});};
   const finish=(res,mins)=>{
     const n=res.length,c=res.filter(Boolean).length,acc=n?c/n:0;
@@ -796,6 +850,7 @@ function App(){
     setResult(r=>({...r,played:true,balloonBonus:correct>=6}));setView({s:'result'});};
   const ops={
     rename:(i,nm)=>commitAt(i,s=>({...s,name:nm})),
+    reading:i=>commitAt(i,s=>({...s,reading:!s.reading})),
     sound:()=>commitStore(st=>({...st,sound:!st.sound})),
     voice:v=>commitStore(st=>({...st,voice:v})),
     rate:v=>commitStore(st=>({...st,rate:v})),
