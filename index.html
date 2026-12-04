@@ -120,6 +120,34 @@ button.chip{min-height:56px;font-size:22px}
 .kid{background:#fff;border-radius:28px;min-height:150px;box-shadow:0 7px 0 rgba(45,42,74,.15);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .kid:active{transform:translateY(4px)}.kid .av{font-size:64px;line-height:1.1}.kid .n{font-size:24px;font-weight:800}.kid .s{font-size:16px;opacity:.75}
 .tabs{display:flex;gap:8px;flex-wrap:wrap}
+.giftbox{background:#fff;border-radius:28px;padding:14px;box-shadow:0 7px 0 rgba(45,42,74,.15);width:100%;display:flex;flex-direction:column;align-items:center;gap:4px}
+.giftbox .bx{font-size:84px;line-height:1;display:inline-block;animation:wiggle 1s ease-in-out infinite}
+.giftbox span+span{font-size:20px;font-weight:800}
+.giftbox:active{transform:translateY(4px)}
+@keyframes wiggle{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg) scale(1.08)}}
+.app.center>.tomi{align-self:center}
+.sky{position:relative;height:52vh;min-height:340px;border-radius:28px;overflow:hidden;background:linear-gradient(#8FD8FF,#E8F7FF);box-shadow:0 6px 0 rgba(45,42,74,.1)}
+.sky .cl{position:absolute;font-size:46px;opacity:.9}
+.bln{position:absolute;bottom:-28%;width:22%;max-width:104px;padding:0;background:none;animation:rise 9s linear forwards}
+.bln:after{content:"";display:block;width:2px;height:34px;margin:0 auto;background:rgba(45,42,74,.45)}
+.bln.gone{pointer-events:none}.bln.gone:after{opacity:0}
+.bface{display:flex;align-items:center;justify-content:center;aspect-ratio:.82;border-radius:50% 50% 48% 48%/58% 58% 42% 42%;font-size:min(10vw,46px);box-shadow:inset -8px -10px 0 rgba(0,0,0,.12),inset 8px 8px 0 rgba(255,255,255,.35)}
+.bface.glow{outline:5px solid var(--sun);animation:pulse .7s infinite}
+.bface.pop{animation:bpop .4s forwards}.bface.puff{animation:bpuff .35s forwards}
+@keyframes rise{from{transform:translateY(0)}to{transform:translateY(calc(-1*max(66vh,480px)))}}
+@keyframes bpop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1.9);opacity:0}}
+@keyframes bpuff{to{transform:scale(.2);opacity:0}}
+.room{position:relative;width:100%;aspect-ratio:4/5;border-radius:28px;overflow:hidden;background:linear-gradient(#FFE3EE 0,#FFE3EE 60%,#D9A066 60%,#C98B50 100%);box-shadow:0 6px 0 rgba(45,42,74,.12)}
+.rwin{position:absolute;left:34%;top:6%;width:32%;height:22%;border:6px solid #fff;border-radius:16px;background:linear-gradient(#8FD8FF,#CDEFFF);font-size:min(9vw,44px);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px #E8C9D4}
+.shelf{position:absolute;top:47%;width:26%;height:12px;border-radius:6px;background:#B9783C;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.rug{position:absolute;left:27%;top:75%;width:46%;height:9%;border-radius:50%;background:#F58BB3;opacity:.75}
+.rtomi{position:absolute;left:34%;top:52%;width:32%}
+.rtomi svg{width:100%;height:auto}
+.spot{position:absolute;width:17%;aspect-ratio:1;border-radius:20px;border:4px dashed rgba(45,42,74,.28);background:rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;font-size:min(10.5vw,52px);padding:0;line-height:1;color:rgba(45,42,74,.45)}
+.spot.has{border:none;background:none;animation:pop .4s;color:#000}
+.sheetitem{background:#fff;border-radius:20px;padding:8px 2px;font-size:44px;line-height:1.1;box-shadow:0 4px 0 rgba(45,42,74,.12);display:flex;flex-direction:column;align-items:center}
+.sheetitem small{font-size:13px;font-weight:700}
+@media (prefers-reduced-motion:reduce){.bln{animation:none!important;bottom:30%}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 @media (max-width:360px){.tile .em{font-size:60px}.letter{width:54px;height:64px;font-size:34px}.slot{width:46px;height:58px;font-size:32px}}
 </style>
@@ -170,7 +198,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 /* ---- Luu tru (nhieu ho so) ---- */
 const STORE='lew_v2',OLD='lew_v1';
 const AVATARS=['🐣','🐻','🐰','🐸'];
-const defSave=()=>({name:'',avatar:'🐣',stars:{},bonus:0,words:{},recent:[],badges:[],days:[],minutes:0,sessions:0,reviews:0,spoke:0,duo:0,micMode:'',hist:[]});
+const defSave=()=>({name:'',avatar:'🐣',stars:{},bonus:0,words:{},recent:[],badges:[],days:[],minutes:0,sessions:0,reviews:0,spoke:0,duo:0,decor:[],room:Array(8).fill(null),balloon:0,micMode:'',hist:[]});
 const defStore=()=>({v:2,profiles:[],cur:null,sound:true,voice:'',rate:1,pitch:1.15});
 function load(){
   let st=defStore();
@@ -207,10 +235,36 @@ const BADGES=[
  {id:'streak3',e:'🔥',n:'3 ngày liền',d:'Học 3 ngày liên tiếp',f:s=>streakDays(s)>=3},
  {id:'talker',e:'🗣️',n:'Bé nói giỏi',d:'Luyện nói 10 lần',f:s=>s.spoke>=10},
  {id:'review',e:'📚',n:'Chăm ôn bài',d:'Ôn tập 3 lần',f:s=>s.reviews>=3},
- {id:'duo',e:'🤝',n:'Bạn thân',d:'Chơi cùng nhau 1 lần',f:s=>s.duo>=1}
+ {id:'duo',e:'🤝',n:'Bạn thân',d:'Chơi cùng nhau 1 lần',f:s=>s.duo>=1},
+ {id:'room',e:'🏠',n:'Chủ nhà nhí',d:'Đặt 4 món đồ vào phòng',f:s=>(s.room||[]).filter(Boolean).length>=4},
+ {id:'balloon',e:'🎈',n:'Thợ bắn bóng',d:'Chơi bắn bóng bay 3 lần',f:s=>(s.balloon||0)>=3}
 ];
 const computeBadges=s=>BADGES.filter(b=>b.f(s)).map(b=>b.id);
 const giftCount=s=>Math.min(STICKERS.length,Math.floor(totalStars(s)/STARS_PER_GIFT));
+/* ---- Hop qua: do trang tri cho Phong cua Tomi. [emoji, ten tieng Anh, ten tieng Viet, hang 1-3] ---- */
+const DECOR=[
+ ['🌵','cactus','cây xương rồng',1],['🌷','tulip','hoa tulip',1],['🌻','sunflower','hoa hướng dương',1],['📚','books','chồng sách',1],['🕰️','clock','đồng hồ',1],['🎀','bow','nơ hồng',1],['🧺','basket','giỏ mây',1],
+ ['🏺','vase','bình hoa',1],['🛋️','sofa','ghế sofa',1],['🖼️','picture','bức tranh',1],['🧶','yarn','cuộn len',1],['🍀','clover','cỏ may mắn',1],['🌼','daisy','hoa cúc',1],['🕯️','candle','ngọn nến',1],
+ ['🐱','kitten','mèo con',2],['🐶','puppy','cún con',2],['🐰','bunny','thỏ con',2],['🐥','chick','gà con',2],['🐢','turtle','con rùa',2],['🦜','parrot','con vẹt',2],
+ ['🛹','skateboard','ván trượt',2],['🎻','violin','đàn violin',2],['🥁','drum','cái trống',2],['🚲','bike','xe đạp',2],['🐠','goldfish','cá vàng',2],['🦔','hedgehog','con nhím',2],
+ ['🚁','helicopter','trực thăng',3],['🛶','boat','chiếc thuyền',3],['🎡','ferris wheel','vòng quay',3],['⛲','fountain','đài phun nước',3],['🏯','castle','tòa lâu đài',3],
+ ['🐘','elephant','con voi',3],['🦒','giraffe','hươu cao cổ',3],['🦁','lion','sư tử',3],['🐧','penguin','chim cánh cụt',3],['🛷','sled','xe trượt tuyết',3]
+];
+const STICKER_NAMES=[['unicorn','kỳ lân'],['rocket','tên lửa'],['dragon','con rồng'],['balloon','bóng bay'],['palette','bảng màu'],['cupcake','bánh nhỏ'],['rainbow','cầu vồng'],['trophy','chiếc cúp'],['gift','hộp quà'],['kite','con diều'],['butterfly','con bướm'],['whale','cá voi'],['lollipop','kẹo mút'],['carousel','ngựa quay'],['fire truck','xe cứu hỏa'],['UFO','đĩa bay'],['panda','gấu trúc'],['dinosaur','khủng long'],['circus','rạp xiếc'],['donut','bánh vòng'],['teddy bear','gấu bông'],['piano','đàn piano'],['castle','lâu đài'],['star','ngôi sao']];
+const ITEMINFO={};
+STICKERS.forEach((e,i)=>{ITEMINFO[e]={en:STICKER_NAMES[i][0],vi:STICKER_NAMES[i][1],t:0};});
+DECOR.forEach(([e,en,vi,t])=>{ITEMINFO[e]={en,vi,t};});
+const ITEM_TOTAL=STICKERS.length+DECOR.length;
+const owned=s=>[...STICKERS.slice(0,giftCount(s)),...(s.decor||[])];
+function rollBox(s,stars){
+  const r=Math.random();
+  const tier=stars>=3?(r<.4?3:2):stars===2?(r<.6?2:1):(r<.7?1:2);
+  const have=new Set(s.decor||[]);
+  const pool=t=>DECOR.filter(d=>d[3]===t&&!have.has(d[0]));
+  let p=pool(tier);if(!p.length)p=[1,2,3].flatMap(pool);
+  if(!p.length)return {id:null,tier};
+  const d=rnd(p);return {id:d[0],tier:d[3]};
+}
 
 /* ---- Am thanh: hieu ung (WebAudio) + phat am My (speechSynthesis) ---- */
 let AC=null,SOUND=true,VOICE=null,VOICE_NAME='',RATE_MULT=1,PITCH=1.15;
@@ -415,6 +469,72 @@ function Game({qs,players,onFinish,onExit,onAnswer,noteMic}){
   </div>`;
 }
 
+/* ============ MINI-GAME: BAN BONG BAY (thuong khi dat 3 sao) ============ */
+const BCOL=['#FF5C8A','#3B82F6','#22C55E','#F59E0B','#8B5CF6','#14B8A6'];
+function BalloonGame({pool,onAnswer,onDone,onExit}){
+  const TOTAL=8;
+  const [seq]=useState(()=>{const ws=pool.map(id=>WORDMAP[id]).filter(Boolean);const out=[];while(out.length<TOTAL){let b=shuffle(ws);if(out.length&&b.length>1&&b[0].id===out[out.length-1].id)b.push(b.shift());out.push(...b);}return out.slice(0,TOTAL);});
+  const [i,setI]=useState(0);const [score,setScore]=useState(0);const [bl,setBl]=useState([]);
+  const [msg,setMsg]=useState(['Pop the balloon!','Nghe và bắn quả bóng đúng nhé']);const [mood,setMood]=useState('happy');const [hint,setHint]=useState(false);const [end,setEnd]=useState(false);
+  const st=useRef({done:false,wrong:false,timers:[]});
+  const target=seq[i];
+  const clear=()=>{st.current.timers.forEach(clearTimeout);st.current.timers=[];};
+  const later=(f,ms)=>{st.current.timers.push(setTimeout(f,ms));};
+  const next=()=>{if(i+1>=TOTAL)setEnd(true);else setI(i+1);};
+  useEffect(()=>{
+    if(end)return;
+    const S=st.current;S.done=false;S.wrong=false;setHint(false);
+    const ch=distract(target,4);const lefts=shuffle(['3%','27%','51%','75%']).slice(0,ch.length);
+    setBl(ch.map((w,k)=>({w,left:lefts[k],dur:8.5+Math.random()*2,color:BCOL[(k+i)%BCOL.length],state:''})));
+    setMsg(['Pop the balloon!','Nghe và bắn quả bóng đúng nhé']);setMood('happy');
+    later(()=>say(target.en),500);
+    later(()=>setHint(true),6000);
+    later(()=>{if(!S.done){S.done=true;onAnswer(target,false,'balloon');sfx.no();setMood('oops');setMsg(['Oops! It is here!','Quả bóng đúng đây nè!']);setHint(true);later(next,1700);}},11500);
+    return clear;
+  },[i]);
+  useEffect(()=>{if(end){sfx.win();say(score>=6?'Great job!':'Good try!');}},[end]);
+  const tap=(b,k)=>{const S=st.current;if(S.done||b.state)return;
+    if(b.w.id===target.id){S.done=true;sfx.ok();setBl(bs=>bs.map((x,j)=>j===k?{...x,state:'pop'}:x));setScore(v=>v+1);onAnswer(target,!S.wrong,'balloon');
+      const pr=rnd(PRAISE);setMood('cheer');setMsg(pr);say(target.en);say(pr[0],{queue:true});later(next,1400);}
+    else{S.wrong=true;sfx.no();setBl(bs=>bs.map((x,j)=>j===k?{...x,state:'puff'}:x));setMood('oops');setMsg(rnd(OOPS));}};
+  return html`<div class="app">
+    <div class="top"><button class="iconbtn" aria-label="Thoát" onClick=${onExit}>✕</button><div class="dots">${seq.map((_,k)=>html`<div key=${k} class=${'dot'+(k<i||end?' on':k===i?' cur':'')}></div>`)}</div><div class="pill">🎈 ${score}</div></div>
+    ${end?html`<div class="center" style=${{display:'flex',flexDirection:'column',gap:12,alignItems:'center'}}><${Confetti}/><${Tomi} mood="cheer" size=${150}/>
+        <h2 style=${{margin:0,fontSize:30}}>Bắn được ${score}/${TOTAL} quả bóng!</h2>
+        <div class="card" style=${{width:'100%'}}>${score>=6?html`<div class="hl" style=${{fontSize:24}}>🎉 Thưởng thêm 1 ⭐</div>`:html`<div class="hl">Lần sau con sẽ bắn giỏi hơn nữa!</div>`}</div>
+        <button class="btn go" onClick=${()=>onDone(score)}>Tiếp tục ▶</button></div>`
+    :html`<div class="tomirow"><${Tomi} mood=${mood} size=${84}/><div class="bubble"><div>${msg[0]}</div><div class="vi">${msg[1]}</div></div><button class="speaker" style=${{width:56,height:56,fontSize:26,flex:'none'}} aria-label="Nghe lại" onClick=${()=>say(target.en)}>🔊</button></div>
+      <div class="sky" role="group" aria-label="Bầu trời bóng bay"><span class="cl" style=${{left:'6%',top:'6%'}}>☁️</span><span class="cl" style=${{right:'8%',top:'34%'}}>☁️</span>
+        ${bl.map((b,k)=>html`<button key=${i+'-'+k} class=${'bln'+(b.state?' gone':'')} style=${{left:b.left,animationDuration:b.dur+'s'}} aria-label=${'Quả bóng '+(k+1)} onClick=${()=>tap(b,k)}><span class=${'bface'+(b.state?' '+b.state:'')+(hint&&b.w.id===target.id&&!b.state?' glow':'')} style=${{background:b.color}}>${b.w.emoji}</span></button>`)}
+      </div><div class="small center">Nghe từ, rồi chạm vào quả bóng có hình đúng</div>`}
+  </div>`;
+}
+
+/* ============ PHONG CUA TOMI ============ */
+const SPOTS=[[6,8],[77,8],[10,33],[73,33],[4,58],[79,58],[18,76],[65,76]];
+function Room({save,go,place}){
+  const [sheet,setSheet]=useState(null);const [mood,setMood]=useState('happy');
+  const room=(save.room&&save.room.length===8)?save.room:Array(8).fill(null);
+  const placed=new Set(room.filter(Boolean));const all=owned(save);const free=all.filter(e=>!placed.has(e));
+  const cur=sheet!=null?room[sheet]:null;
+  const pick=e=>{place(sheet,e);setSheet(null);sfx.ok();setMood('cheer');setTimeout(()=>setMood('happy'),1200);const it=ITEMINFO[e];if(it)say(it.en);};
+  return html`<div class="app">
+    <div class="top"><button class="iconbtn" aria-label="Về trang chủ" onClick=${()=>go('home')}>🏠</button><h2>Phòng của Tomi</h2><div class="pill">🎁 ${all.length}/${ITEM_TOTAL}</div></div>
+    <div class="room">
+      <div class="rwin">☀️</div><div class="shelf" style=${{left:'6%'}}></div><div class="shelf" style=${{left:'68%'}}></div><div class="rug"></div>
+      <div class="rtomi"><${Tomi} mood=${mood} size=${120}/></div>
+      ${SPOTS.map(([x,y],i)=>{const e=room[i];return html`<button key=${i} class=${'spot'+(e?' has':'')} style=${{left:x+'%',top:y+'%'}} aria-label=${e?('Đồ trong phòng: '+ITEMINFO[e].vi):'Ô trống, chạm để đặt đồ'} onClick=${()=>{sfx.tap();setSheet(i);}}>${e||'＋'}</button>`;})}
+    </div>
+    <div class="small center">Chạm vào ô để đặt đồ. Hoàn thành bài học để nhận hộp quà mới!</div>
+    <button class="btn sun" onClick=${()=>go('rewards')}>🏅 Huy hiệu và hình dán</button>
+    ${sheet!=null?html`<div class="modal" onClick=${()=>setSheet(null)}><div class="card" style=${{maxHeight:'80vh',overflow:'auto'}} onClick=${e=>e.stopPropagation()}>
+      <div class="hl" style=${{fontSize:22,marginBottom:8}}>Chọn đồ để đặt</div>
+      ${cur?html`<button class="btn white" style=${{minHeight:56,fontSize:18,marginBottom:10}} onClick=${()=>{place(sheet,null);setSheet(null);sfx.tap();}}>Cất ${cur} đi</button>`:null}
+      ${free.length?html`<div class="grid3">${free.map(e=>html`<button key=${e} class="sheetitem" onClick=${()=>pick(e)}>${e}<small>${ITEMINFO[e].en}</small></button>`)}</div>`:html`<div class="small">Chưa có đồ nào để đặt. Hoàn thành bài học để nhận hộp quà nhé!</div>`}
+      <div style=${{height:10}}></div><button class="btn grape" style=${{minHeight:56,fontSize:20}} onClick=${()=>setSheet(null)}>Đóng</button></div></div>`:null}
+  </div>`;
+}
+
 /* ============ HOC TU MOI ============ */
 function Learn({topic,onDone,onExit,onSeen}){
   const [i,setI]=useState(0);const w=topic.list[i];const last=i===topic.list.length-1;
@@ -447,7 +567,7 @@ function Home({save,count,go}){
     <button class="btn go" style=${{minHeight:84,fontSize:30}} onClick=${()=>{sfx.tap();go('map');}}>▶ Chơi nào!</button>
     <button class="btn fox" disabled=${weak.length===0} onClick=${()=>go('review')}>🔁 Ôn tập ${weak.length?'('+weak.length+' từ)':''}</button>
     <button class="btn berry" onClick=${()=>go('duo')}>👫 Chơi cùng nhau</button>
-    <div class="row"><button class="btn sun" onClick=${()=>go('rewards')}>🎁 Quà tặng</button><button class="btn white" onClick=${()=>go('who')}>🔄 Đổi bé</button></div>
+    <div class="row"><button class="btn sun" style=${{fontSize:20,flex:1,padding:'10px 8px'}} onClick=${()=>go('room')}>🏠 Phòng Tomi</button><button class="btn white" style=${{fontSize:20,flex:1,padding:'10px 8px'}} onClick=${()=>go('who')}>🔄 Đổi bé</button></div>
     ${weak.length===0&&save.sessions>0?html`<div class="small center">Chưa có từ nào cần ôn. Bé giỏi quá!</div>`:null}
   </div>`;
 }
@@ -484,6 +604,7 @@ function DuoResult({info,go}){
     <h2 style=${{margin:0,fontSize:30}}>Cả hai bạn giỏi lắm!</h2>
     <div class="small">Mỗi bé nhận thêm ${'⭐'.repeat(info.bonus)} vào hồ sơ của mình</div>
     <div class="grid g2">${info.kids.map((k,i)=>html`<div key=${i} class="card"><div style=${{fontSize:52}}>${k.avatar}</div><div class="hl" style=${{fontSize:22}}>${k.name}</div><div>Đúng ngay lần đầu</div><div class="hl" style=${{fontSize:30}}>${k.c}/${k.n}</div>
+      ${k.box?html`<div class="small" style=${{marginTop:6}}>🎁 Quà: ${k.box.id?k.box.id+' '+ITEMINFO[k.box.id].en:'+1 ⭐'}</div>`:null}
       ${k.newSticker?html`<div style=${{fontSize:44,animation:'pop .6s'}}>${k.newSticker}</div><div class="small">Hình dán mới!</div>`:null}
       ${k.newBadges.map(id=>{const b=BADGES.find(x=>x.id===id);return html`<div key=${id} class="small">${b.e} ${b.n}</div>`;})}</div>`)}</div>
     <div style=${{flex:1}}></div>
@@ -512,19 +633,26 @@ function TopicScreen({tid,save,go,toast}){
         <span class="num">${un?L.n:'🔒'}</span><span class="t">${L.icon} ${L.name}<span>${L.desc}</span></span><${Stars} n=${st}/></button>`;})}
   </div>`;
 }
-function Result({info,go,save}){
-  const {stars,c,n,newBadges,newSticker,mode,tid,level}=info;
-  const [shown,setShown]=useState(0);
-  useEffect(()=>{sfx.win();say(stars===3?'Amazing!':'Good job!',{queue:true});const ts=[];for(let k=1;k<=stars;k++)ts.push(setTimeout(()=>{setShown(k);sfx.star();},500*k));return()=>ts.forEach(clearTimeout);},[]);
+function Result({info,go,save,mark}){
+  const {stars,c,n,newBadges,newSticker,mode,tid,level,box}=info;
+  const [shown,setShown]=useState(info.seen?stars:0);const [open,setOpen]=useState(!!info.opened);
+  useEffect(()=>{if(info.seen)return;mark({seen:true});sfx.win();say(stars===3?'Amazing!':'Good job!',{queue:true});const ts=[];for(let k=1;k<=stars;k++)ts.push(setTimeout(()=>{setShown(k);sfx.star();},500*k));return()=>ts.forEach(clearTimeout);},[]);
+  const item=box&&box.id?ITEMINFO[box.id]:null;
+  const openBox=()=>{sfx.star();setOpen(true);mark({opened:true});if(item)setTimeout(()=>say(item.en),500);};
   const canNext=mode==='level'&&level<4&&levelUnlocked(save,tid,level+1);
-  return html`<div class="app center"><${Confetti}/>
-    <${Tomi} mood="cheer" size=${150}/>
-    <h2 style=${{margin:0,fontSize:32}}>${stars===3?'Tuyệt vời!':stars===2?'Giỏi lắm!':'Cố lên, con làm tốt!'}</h2>
-    <div style=${{fontSize:60,letterSpacing:6}}>${[0,1,2].map(k=>html`<span key=${k} style=${{display:'inline-block',animation:k<shown?'pop .5s':'none',opacity:k<shown?1:.25}}>${k<shown?'⭐':'☆'}</span>`)}</div>
-    <div class="card"><div class="hl" style=${{fontSize:24}}>Đúng ngay lần đầu: ${c}/${n} câu</div></div>
-    ${newSticker?html`<div class="card" style=${{animation:'pop .6s'}}><div class="hl">🎁 Quà mới!</div><div style=${{fontSize:70}}>${newSticker}</div><div class="small">Hình dán mới đã vào bộ sưu tập</div></div>`:null}
+  return html`<div class="app center">${info.seen?null:html`<${Confetti}/>`}
+    <${Tomi} mood="cheer" size=${130}/>
+    <h2 style=${{margin:0,fontSize:30}}>${stars===3?'Tuyệt vời!':stars===2?'Giỏi lắm!':'Cố lên, con làm tốt!'}</h2>
+    <div style=${{fontSize:56,letterSpacing:6}}>${[0,1,2].map(k=>html`<span key=${k} style=${{display:'inline-block',animation:k<shown?'pop .5s':'none',opacity:k<shown?1:.25}}>${k<shown?'⭐':'☆'}</span>`)}</div>
+    <div class="card"><div class="hl" style=${{fontSize:22}}>Đúng ngay lần đầu: ${c}/${n} câu</div></div>
+    ${box?(!open
+      ?html`<button class="giftbox" onClick=${openBox}><span class="bx">🎁</span><span>Chạm để mở hộp quà!</span></button>`
+      :html`<div class="card" style=${{animation:'pop .5s'}}><div class="hl">${box.tier===3?'✨ Quà hiếm!':'🎁 Quà của con'}</div>${item?html`<div style=${{fontSize:84,lineHeight:1.1}}>${box.id}</div><div class="hl" style=${{fontSize:26}}>${item.en}</div><div class="small">${item.vi} · đã vào Phòng của Tomi</div>`:html`<div class="hl">Con có đủ đồ rồi! Nhận thêm 1 ⭐</div>`}</div>`):null}
+    ${newSticker?html`<div class="card" style=${{animation:'pop .6s'}}><div class="hl">🎁 Hình dán mới!</div><div style=${{fontSize:60}}>${newSticker}</div></div>`:null}
     ${newBadges.length?html`<div class="card"><div class="hl">🏅 Huy hiệu mới!</div>${newBadges.map(id=>{const b=BADGES.find(x=>x.id===id);return html`<div key=${id} style=${{fontSize:22}}>${b.e} ${b.n}</div>`;})}</div>`:null}
     <div style=${{flex:1}}></div>
+    ${stars===3&&!info.played?html`<button class="btn sun" onClick=${()=>go('balloon')}>🎈 Bắn bóng bay!</button>`:null}
+    ${info.played?html`<div class="small">🎈 Bé đã bắn bóng bay xong${info.balloonBonus?', nhận thêm 1 ⭐':''}!</div>`:null}
     ${canNext?html`<button class="btn go" onClick=${()=>go('game',{tid,level:level+1})}>Cấp tiếp theo ▶</button>`:null}
     ${mode==='level'?html`<button class="btn fox" onClick=${()=>go('game',{tid,level})}>🔁 Chơi lại</button><button class="btn white" onClick=${()=>go('topic',{tid})}>Về chủ đề</button>`:html`<button class="btn go" onClick=${()=>go('home')}>🏠 Về trang chủ</button>`}
   </div>`;
@@ -532,7 +660,7 @@ function Result({info,go,save}){
 function Rewards({save,go}){
   const g=giftCount(save);const ts=totalStars(save);const next=STARS_PER_GIFT-(ts%STARS_PER_GIFT);
   return html`<div class="app"><div class="top"><button class="iconbtn" aria-label="Về trang chủ" onClick=${()=>go('home')}>🏠</button><h2>Quà tặng của bé</h2><div class="pill">⭐ ${ts}</div></div>
-    <div class="card"><div class="hl">Hình dán ${g}/${STICKERS.length}</div>
+    <div class="card"><div class="hl">Hình dán ${g}/${STICKERS.length}</div><div class="small">Hình dán cũng đặt được trong Phòng của Tomi.</div>
       ${g<STICKERS.length?html`<div class="small">Còn ${next} sao nữa để nhận hình dán mới</div><div class="bar" style=${{marginTop:6}}><i style=${{width:(100*(STARS_PER_GIFT-next)/STARS_PER_GIFT)+'%'}}></i></div>`:html`<div class="small">Bé đã sưu tầm đủ rồi!</div>`}
       <div class="grid3" style=${{gridTemplateColumns:'repeat(6,1fr)',marginTop:10,gap:6}}>${STICKERS.map((s,i)=>html`<div key=${i} class=${'sticker'+(i<g?'':' off')} style=${{fontSize:i<g?30:20}}>${i<g?s:'?'}</div>`)}</div></div>
     <div class="hl">Huy hiệu (${save.badges.length}/${BADGES.length})</div>
@@ -583,7 +711,8 @@ function Parent({store,go,ops}){
     ${ps.length>1?html`<div class="tabs">${ps.map((p,k)=>html`<button key=${p.id} class=${'chip'+(k===i?' on':'')} style=${{opacity:k===i?1:.7,minHeight:50}} onClick=${()=>setSel(k)}>${p.avatar} ${p.name}</button>`)}</div>`:null}
     <div class="kpi"><div><b>⭐ ${totalStars(save)}</b><span>Tổng số sao</span></div><div><b>${masteredCount(save)}/${TOTAL_WORDS}</b><span>Từ đã thuộc</span></div>
       <div><b>${acc===null?'–':acc+'%'}</b><span>Tỉ lệ trả lời đúng</span></div><div><b>${save.sessions}</b><span>Số bài đã học</span></div>
-      <div><b>${Math.round(save.minutes)} phút</b><span>Tổng thời gian</span></div><div><b>${streakDays(save)} ngày</b><span>Học liên tiếp</span></div></div>
+      <div><b>${Math.round(save.minutes)} phút</b><span>Tổng thời gian</span></div><div><b>${streakDays(save)} ngày</b><span>Học liên tiếp</span></div>
+      <div><b>${owned(save).length}/${ITEM_TOTAL}</b><span>Quà đã nhận</span></div><div><b>${save.balloon||0} lần</b><span>Bắn bóng bay</span></div></div>
     <div class="card"><div class="hl">💡 Gợi ý cho ${save.name}</div><div>${tip}</div></div>
     <div class="card"><div class="hl" style=${{marginBottom:6}}>Tiến độ theo chủ đề</div>
       ${TOPICS.map(t=>{const ws=t.list.filter(w=>isMastered(save.words[w.id])).length;return html`<div key=${t.id} style=${{marginBottom:8}}><div class="row" style=${{justifyContent:'space-between'}}><span>${t.icon} ${t.vi}</span><span class="small">Sao ${topicStars(save,t.id)}/12 · Thuộc ${ws}/${t.list.length}</span></div><div class="bar"><i style=${{width:(100*topicStars(save,t.id)/12)+'%',background:t.color}}></i></div></div>`;})}</div>
@@ -620,6 +749,7 @@ function App(){
   const curP=()=>{const st=storeRef.current;return st.cur!=null?st.profiles[st.cur]:defSave();};
   SOUND=store.sound;VOICE_NAME=store.voice||'';RATE_MULT=store.rate||1;PITCH=store.pitch||1.15;pickVoice();
   const save=store.cur!=null?store.profiles[store.cur]:defSave();
+  const mark=patch=>setResult(r=>({...r,...patch}));
   const toast=m=>{setToastMsg(m);setTimeout(()=>setToastMsg(null),2600);};
   const go=(s,p)=>{try{speechSynthesis.cancel();}catch(e){}window.scrollTo(0,0);
     if(s==='game'){const t=TOPICS.find(x=>x.id===p.tid);setView({s,...p,qs:buildLevel(t,p.level,curP()),mode:'level',key:Date.now()});}
@@ -640,21 +770,30 @@ function App(){
     if(view.mode==='duo'){
       const cs=[0,0],ns=[0,0];res.forEach((r,i)=>{const k=view.qs[i].p;ns[k]++;if(r)cs[k]++;});
       const bonus=acc>=.7?2:1;
-      const kids=view.pids.map((pi,k)=>{const prev=storeRef.current.profiles[pi];
+      const kids=view.pids.map((pi,k)=>{const prev=storeRef.current.profiles[pi];let box=null;
         const next=commitAt(pi,s=>{let x=baseSession(s,mins);x.bonus=(s.bonus||0)+bonus;x.duo=(s.duo||0)+1;
+          box=rollBox(s,bonus);if(box.id)x.decor=[...s.decor,box.id];else x.bonus+=1;
           x.hist=[...s.hist,{ts:Date.now(),t:'duo',tp:view.tid,lv:0,stars:bonus,c:cs[k],n:ns[k]}].slice(-30);return withBadges(s,x);});
-        const g=giftCount(next);return {name:next.name,avatar:next.avatar,c:cs[k],n:ns[k],newBadges:next.badges.filter(id=>!prev.badges.includes(id)),newSticker:g>giftCount(prev)?STICKERS[g-1]:null};});
+        const g=giftCount(next);return {name:next.name,avatar:next.avatar,box,c:cs[k],n:ns[k],newBadges:next.badges.filter(id=>!prev.badges.includes(id)),newSticker:g>giftCount(prev)?STICKERS[g-1]:null};});
       setResult({duo:true,bonus,kids});setView({s:'result'});return;
     }
-    const stars=acc>=.9?3:acc>=.7?2:1;const prev=curP();
+    const stars=acc>=.9?3:acc>=.7?2:1;const prev=curP();let box=null;
     const next=commit(s=>{let x=baseSession(s,mins);
       if(view.mode==='level'){const k=view.tid+'-'+view.level;x.stars={...s.stars,[k]:Math.max(s.stars[k]||0,stars)};}
       else{x.bonus=(s.bonus||0)+(acc>=.7?2:1);x.reviews=(s.reviews||0)+1;}
+      box=rollBox(s,view.mode==='level'?stars:(acc>=.7?2:1));if(box.id)x.decor=[...s.decor,box.id];else x.bonus=(x.bonus||0)+1;
       x.hist=[...s.hist,{ts:Date.now(),t:view.mode==='level'?view.tid:'review',lv:view.level||0,stars,c,n}].slice(-30);
       return withBadges(s,x);});
     const g=giftCount(next);
-    setResult({stars,c,n,newBadges:next.badges.filter(id=>!prev.badges.includes(id)),newSticker:g>giftCount(prev)?STICKERS[g-1]:null,mode:view.mode,tid:view.tid,level:view.level});setView({s:'result'});
+    setResult({box,pool:view.mode==='level'?TOPICS.find(t=>t.id===view.tid).list.map(w=>w.id):[...new Set(view.qs.map(q=>q.word.id))],stars,c,n,newBadges:next.badges.filter(id=>!prev.badges.includes(id)),newSticker:g>giftCount(prev)?STICKERS[g-1]:null,mode:view.mode,tid:view.tid,level:view.level});setView({s:'result'});
   };
+  const placeItem=(spot,id)=>{const before=curP().badges;
+    const n=commit(s=>{const room=(s.room&&s.room.length===8)?[...s.room]:Array(8).fill(null);const j=id?room.indexOf(id):-1;if(j>=0)room[j]=null;room[spot]=id;return withBadges(s,{...s,room});});
+    const nb=n.badges.filter(b=>!before.includes(b));if(nb.length)toast('🏅 Huy hiệu mới: '+BADGES.find(b=>b.id===nb[0]).n);};
+  const balloonDone=correct=>{const before=curP().badges;
+    const n=commit(s=>withBadges(s,{...s,balloon:(s.balloon||0)+1,bonus:(s.bonus||0)+(correct>=6?1:0)}));
+    const nb=n.badges.filter(b=>!before.includes(b));if(nb.length)toast('🏅 Huy hiệu mới: '+BADGES.find(b=>b.id===nb[0]).n);
+    setResult(r=>({...r,played:true,balloonBonus:correct>=6}));setView({s:'result'});};
   const ops={
     rename:(i,nm)=>commitAt(i,s=>({...s,name:nm})),
     sound:()=>commitStore(st=>({...st,sound:!st.sound})),
@@ -673,7 +812,9 @@ function App(){
   else if(v.s==='learn'){const t=TOPICS.find(x=>x.id===v.tid);body=html`<${Learn} key=${v.tid} topic=${t} onSeen=${onSeen} onExit=${()=>go('topic',{tid:v.tid})} onDone=${()=>v.then?go('game',{tid:v.tid,level:v.then.level}):go('topic',{tid:v.tid})}/>`;}
   else if(v.s==='duo')body=html`<${Duo} store=${store} go=${go} start=${startDuo} toast=${toast}/>`;
   else if(v.s==='game')body=html`<${Game} key=${v.key} qs=${v.qs} players=${v.mode==='duo'?v.pids.map(i=>store.profiles[i]):null} onAnswer=${onAnswer} noteMic=${noteMic} onFinish=${finish} onExit=${()=>v.mode==='level'?go('topic',{tid:v.tid}):go(v.mode==='duo'?'duo':'home')}/>`;
-  else if(v.s==='result'&&result)body=result.duo?html`<${DuoResult} info=${result} go=${go}/>`:html`<${Result} info=${result} go=${go} save=${save}/>`;
+  else if(v.s==='result'&&result)body=result.duo?html`<${DuoResult} info=${result} go=${go}/>`:html`<${Result} info=${result} go=${go} save=${save} mark=${mark}/>`;
+  else if(v.s==='balloon'&&result)body=html`<${BalloonGame} key=${'b'+(result.c||0)+(result.n||0)} pool=${result.pool} onAnswer=${onAnswer} onDone=${balloonDone} onExit=${()=>setView({s:'result'})}/>`;
+  else if(v.s==='room')body=html`<${Room} save=${save} go=${go} place=${placeItem}/>`;
   else if(v.s==='rewards')body=html`<${Rewards} save=${save} go=${go}/>`;
   else if(v.s==='gate')body=html`<${Gate} go=${go} onOk=${()=>setView({s:'parent'})}/>`;
   else if(v.s==='parent')body=html`<${Parent} store=${store} go=${go} ops=${ops}/>`;
